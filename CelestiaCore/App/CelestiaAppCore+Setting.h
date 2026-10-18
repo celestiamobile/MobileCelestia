@@ -224,6 +224,8 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 @property BOOL enableInteractionInertia;
 @property BOOL enableAlignCameraToSurfaceOnLand;
 
+@property BOOL mixedImmersion;
+
 @property CelestiaOverlayElements overlayElements;
 
 - (void)loadUserDefaults:(NSUserDefaults *)userDefaults withAppDefaultsAtPath:(nullable NSString *)path;

@@ -83,7 +83,7 @@ public class SearchViewController: UIViewController {
         #if targetEnvironment(macCatalyst)
         NotificationCenter.default.addObserver(self, selector: #selector(searchSceneDidActivate(_:)),
                                                name: UIScene.didActivateNotification, object: nil)
-        #else
+        #elseif !os(visionOS)
         if #available(iOS 26.0, *) {
             navigationItem.searchBarPlacementAllowsToolbarIntegration = false
         }

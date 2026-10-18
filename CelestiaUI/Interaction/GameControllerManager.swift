@@ -10,6 +10,9 @@
 import Foundation
 import GameController
 import UIKit
+#if os(visionOS)
+import simd
+#endif
 
 extension GCController: @unchecked @retroactive Sendable {}
 
@@ -114,10 +117,15 @@ public class GameControllerManager: @unchecked Sendable {
                 if !pressed && performReleaseAction { core.simulation.reverseObserverOrientation() }
             case .tapCenter:
                 guard !pressed && performReleaseAction else { return }
+                #if os(visionOS)
+                core.touchDown(simd_float3(x: 0, y: 0, z: -1))
+                core.touchUp(simd_float3(x: 0, y: 0, z: -1))
+                #else
                 let size = core.size
                 let center = CGPoint(x: size.width / 2, y: size.height / 2)
                 core.mouseButtonDown(at: center, modifiers: 0, with: .left)
                 core.mouseButtonUp(at: center, modifiers: 0, with: .left)
+                #endif
             case .goTo:
                 if !pressed && performReleaseAction { core.receive(.goTo) }
             case .esc:
