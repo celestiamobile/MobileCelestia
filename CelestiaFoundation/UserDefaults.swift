@@ -59,6 +59,7 @@ public enum UserDefaultsKey: String, Sendable {
     case renderingScale
     #else
     case foveatedRendering
+    case mixedImmersion
     #endif
     case msaa
     case presentationMSAA

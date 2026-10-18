@@ -8,6 +8,7 @@
 // of the License, or (at your option) any later version.
 
 #import <CelestiaCore/CelestiaAppCore.h>
+#include <simd/types.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -54,6 +55,8 @@ typedef NS_ENUM(NSInteger, CelestiaInteractionPhase) {
 - (void)pinchUpdate:(CGPoint)focus scale:(CGFloat)scale zoomFOV:(BOOL)zoomFOV;
 - (void)rotateUpdate:(CGPoint)focus rotation:(CGFloat)rotation orbit:(BOOL)orbit;
 - (void)panUpdate:(CGPoint)focus offset:(CGPoint)offset orbit:(BOOL)orbit begin:(BOOL)begin;
+
+- (void)pinchUpdate:(simd_float3)focus scale:(CGFloat)scale;
 
 @end
 
