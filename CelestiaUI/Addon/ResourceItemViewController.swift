@@ -490,7 +490,10 @@ private extension ResourceItemViewController {
             }
         }
 
-        if viewModel.item.type == "script" {
+        if viewModel.item.type == "hook" {
+            viewModel.action = nil
+            goToButton.isHidden = true
+        } else if viewModel.item.type == "script" {
             if viewModel.state == .installed, let mainScriptName = viewModel.item.mainScriptName {
                 var isDir: ObjCBool = false
                 if let path = viewModel.resourceManager.contextDirectory(forAddon: viewModel.item)?.appendingPathComponent(mainScriptName).path,

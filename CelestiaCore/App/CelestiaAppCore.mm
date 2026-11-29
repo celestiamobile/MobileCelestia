@@ -153,7 +153,7 @@ private:
 
             return [delegate celestiaAppCoreRequestSystemAccess] ? CelestiaCore::ScriptSystemAccessPolicy::Allow : CelestiaCore::ScriptSystemAccessPolicy::Deny;
         };
-        core->setScriptSystemAccessHandler([scriptSystemAccessHandler]{
+        core->setScriptSystemAccessHandler([scriptSystemAccessHandler](const std::string&) {
             @autoreleasepool {
                 return scriptSystemAccessHandler();
             }
@@ -167,6 +167,10 @@ private:
 }
 
 - (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
+    return [self startSimulationWithConfigFileName:configFileName extraDirectories:extraDirectories luaHooks:nil progressReporter:reporter];
+}
+
+- (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
 
     AppCoreProgressWatcher watcher(reporter);
 
@@ -175,8 +179,12 @@ private:
     [extraDirectories enumerateObjectsUsingBlock:^(NSString * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
         extras.emplace_back([obj UTF8String]);
     }];
+    __block std::vector<std::filesystem::path> hooks;
+    [luaHooks enumerateObjectsUsingBlock:^(NSString * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
+        hooks.emplace_back([obj UTF8String]);
+    }];
 
-    bool success = core->initSimulation(configFile, extras, &watcher);
+    bool success = core->initSimulation(configFile, extras, hooks, &watcher);
     if (success) {
         _initialized = YES;
     }
@@ -314,7 +322,11 @@ private:
 }
 
 - (void)runScript:(NSString *)path {
-    core->runScript([path UTF8String], false);
+    [self runScript:path mode:CelestiaScriptRunModeDefault];
+}
+
+- (void)runScript:(NSString *)path mode:(CelestiaScriptRunMode)mode {
+    core->runScript([path UTF8String], static_cast<CelestiaCore::ScriptRunMode>(mode), false);
 }
 
 - (void)cancelScript {
@@ -383,7 +395,6 @@ private:
 - (void)runDemo {
     const auto& demoScriptFile = core->getConfig()->paths.demoScriptFile;
     if (!demoScriptFile.empty()) {
-        core->cancelScript();
         core->runScript(demoScriptFile);
     }
 }

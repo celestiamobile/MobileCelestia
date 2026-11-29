@@ -180,6 +180,8 @@
 		<integer>0</integer>
 		<key>scriptSystemAccessPolicy</key>
 		<integer>0</integer>
+		<key>scriptRunMode</key>
+		<integer>0</integer>
 		<key>starColors</key>
 		<integer>3</integer>
 		<key>tintSaturation</key>

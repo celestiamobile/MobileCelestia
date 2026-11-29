@@ -62,7 +62,7 @@ class MainViewController: UIViewController {
     private let assetProvider = CelestiaAssetProvider()
     private let stringProvider = CelestiaStringProvider()
 
-    private let resourceManager = ResourceManager(extraAddonDirectory: UserDefaults.extraAddonDirectory, extraScriptDirectory: UserDefaults.extraScriptDirectory)
+    private let resourceManager = ResourceManager(extraAddonDirectory: UserDefaults.extraAddonDirectory, extraScriptDirectory: UserDefaults.extraScriptDirectory, extraHookDirectory: UserDefaults.extraHookDirectory)
     private lazy var addonUpdateManager = AddonUpdateManager(requestHandler: requestHandler, resourceManager: resourceManager)
     private let featureFlagsManager: FeatureFlagsManager
     private let featureFlags: FeatureFlags
@@ -113,7 +113,7 @@ class MainViewController: UIViewController {
 
         super.init(nibName: nil, bundle: nil)
 
-        celestiaController = CelestiaViewController(screen: screen, executor: executor, userDefaults: userDefaults, subscriptionManager: subscriptionManager, core: core, featureFlags: featureFlags)
+        celestiaController = CelestiaViewController(screen: screen, executor: executor, userDefaults: userDefaults, subscriptionManager: subscriptionManager, resourceManager: resourceManager, core: core, featureFlags: featureFlags)
 
         #if targetEnvironment(macCatalyst)
         let splitViewController = ToolbarSplitContainerController()

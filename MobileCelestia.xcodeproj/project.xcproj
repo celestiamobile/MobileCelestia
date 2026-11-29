@@ -147,6 +147,8 @@
                 { "path": "scriptmaps.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "script.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "script.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+                { "path": "scriptrunner.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+                { "path": "scriptrunner.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
               ],
             }, {
               "kind": "group",

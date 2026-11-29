@@ -396,6 +396,9 @@ FEATUREMETHODS(Other)
 - (CelestiaScriptSystemAccessPolicy)scriptSystemAccessPolicy { return (CelestiaScriptSystemAccessPolicy)core->getScriptSystemAccessPolicy(); }
 - (void)setScriptSystemAccessPolicy:(CelestiaScriptSystemAccessPolicy)scriptSystemAccessPolicy { return core->setScriptSystemAccessPolicy((CelestiaCore::ScriptSystemAccessPolicy)scriptSystemAccessPolicy); }
 
+- (CelestiaScriptRunMode)scriptRunMode { return static_cast<CelestiaScriptRunMode>(core->getScriptRunMode()); }
+- (void)setScriptRunMode:(CelestiaScriptRunMode)scriptRunMode { core->setScriptRunMode(static_cast<CelestiaCore::ScriptRunMode>(scriptRunMode)); }
+
 - (CelestiaLayoutDirection)layoutDirection { return static_cast<CelestiaLayoutDirection>(core->getLayoutDirection()); }
 - (void)setLayoutDirection:(CelestiaLayoutDirection)layoutDirection { core->setLayoutDirection(static_cast<celestia::LayoutDirection>(layoutDirection)); }
 

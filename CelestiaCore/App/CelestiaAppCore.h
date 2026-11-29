@@ -69,6 +69,12 @@ typedef NS_ENUM(NSUInteger, CelestiaScreenshotFileType) {
     CelestiaScreenshotFileTypePNG       = 4,
 } NS_SWIFT_NAME(ScreenshotFileType);
 
+typedef NS_ENUM(NSInteger, CelestiaScriptRunMode) {
+    CelestiaScriptRunModeReplace      = 0,
+    CelestiaScriptRunModeConcurrent   = 1,
+    CelestiaScriptRunModeDefault      = 2,
+} NS_SWIFT_NAME(ScriptRunMode);
+
 typedef NS_ENUM(NSUInteger, CelestiaRendererFontStyle) {
     CelestiaRendererFontStyleNormal          = 0,
     CelestiaRendererFontStyleLarge           = 1,
@@ -137,6 +143,8 @@ NS_SWIFT_NAME(AppCore)
 
 - (BOOL)startSimulationWithConfigFileName:(nullable NSString *)configFileName extraDirectories:(nullable NSArray<NSString *> *)extraDirectories progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter NS_SWIFT_NAME(startSimulation(configFileName:extraDirectories:progress:));
 
+- (BOOL)startSimulationWithConfigFileName:(nullable NSString *)configFileName extraDirectories:(nullable NSArray<NSString *> *)extraDirectories luaHooks:(nullable NSArray<NSString *> *)luaHooks progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter NS_SWIFT_NAME(startSimulation(configFileName:extraDirectories:luaHooks:progress:));
+
 - (BOOL)startRendererWithSRGBRendering:(BOOL)srgbRendering shadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples NS_SWIFT_NAME(startRenderer(srgbRendering:shadowMapSize:samples:));
 
 - (void)setStartURL:(nullable NSString *)startURL;
@@ -165,6 +173,7 @@ NS_SWIFT_NAME(AppCore)
 @property (readonly) NSArray<CelestiaDestination *> *destinations;
 
 - (void)runScript:(NSString *)path NS_SWIFT_NAME(runScript(at:));
+- (void)runScript:(NSString *)path mode:(CelestiaScriptRunMode)mode NS_SWIFT_NAME(runScript(at:mode:));
 - (void)cancelScript;
 - (void)goToURL:(NSString *)url NS_SWIFT_NAME(go(to:));
 

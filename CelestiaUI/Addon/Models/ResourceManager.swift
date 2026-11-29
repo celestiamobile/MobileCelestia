@@ -14,6 +14,7 @@ import ZipUtils
 public final class ResourceManager: @unchecked Sendable {
     private let extraAddonDirectory: URL?
     private let extraScriptDirectory: URL?
+    private let extraHookDirectory: URL?
 
     // Notification names
     static let downloadProgress = Notification.Name("ResourceDownloadManagerDownloadProgress")
@@ -33,9 +34,10 @@ public final class ResourceManager: @unchecked Sendable {
 
     private var observations: [String: NSKeyValueObservation] = [:]
 
-    public init(extraAddonDirectory: URL?, extraScriptDirectory: URL?) {
+    public init(extraAddonDirectory: URL?, extraScriptDirectory: URL?, extraHookDirectory: URL?) {
         self.extraAddonDirectory = extraAddonDirectory
         self.extraScriptDirectory = extraScriptDirectory
+        self.extraHookDirectory = extraHookDirectory
     }
 
     func isDownloading(identifier: String) -> Bool {
@@ -50,6 +52,9 @@ public final class ResourceManager: @unchecked Sendable {
     func contextDirectory(forAddon item: ResourceItem) -> URL? {
         if item.type == "script" {
             return extraScriptDirectory?.appendingPathComponent(item.id)
+        }
+        if item.type == "hook" {
+            return extraHookDirectory?.appendingPathComponent(item.id)
         }
         return extraAddonDirectory?.appendingPathComponent(item.id)
     }
@@ -83,12 +88,35 @@ public final class ResourceManager: @unchecked Sendable {
                 let descriptionFile = folderURL.appendingPathComponent("description.json")
                 if let data = try? Data(contentsOf: descriptionFile),
                    let content = try? JSONDecoder().decode(ResourceItem.self, from: data),
-                   content.id == folder, content.type != "script" {
+                   content.id == folder, content.type != "script", content.type != "hook" {
+                    items.append(content)
+                }
+            }
+        }
+        if let hookDirectory = extraHookDirectory, let folders = try? fm.contentsOfDirectory(atPath: hookDirectory.path) {
+            for folder in folders {
+                let descriptionFile = hookDirectory.appendingPathComponent(folder).appendingPathComponent("description.json")
+                if let data = try? Data(contentsOf: descriptionFile),
+                   let content = try? JSONDecoder().decode(ResourceItem.self, from: data),
+                   content.id == folder, content.type == "hook" {
                     items.append(content)
                 }
             }
         }
         return items.sorted(by: { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+    }
+
+    public nonisolated func installedLuaHooks() -> [String] {
+        installedResources()
+            .filter { $0.type == "hook" }
+            .sorted { $0.id < $1.id }
+            .compactMap { item in
+                guard let mainScriptName = item.mainScriptName, !mainScriptName.isEmpty else {
+                    NSLog("Unable to load hook add-on %@: mainScriptName is missing", item.id)
+                    return nil
+                }
+                return extraHookDirectory?.appendingPathComponent(item.id).appendingPathComponent(mainScriptName).path
+            }
     }
 
     func uninstall(item: ResourceItem) throws {

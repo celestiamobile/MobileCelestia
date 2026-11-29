@@ -215,6 +215,7 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 @property CelestiaMeasurementSystem measurementSystem;
 @property CelestiaTemperatureScale temperatureScale;
 @property CelestiaScriptSystemAccessPolicy scriptSystemAccessPolicy;
+@property CelestiaScriptRunMode scriptRunMode;
 @property CelestiaLayoutDirection layoutDirection;
 
 @property BOOL enableReverseWheel;

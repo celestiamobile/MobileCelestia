@@ -25,6 +25,7 @@ class CelestiaDisplayController: AsyncGLViewController {
     private let executor: CelestiaExecutor
     private let userDefaults: UserDefaults
     private let subscriptionManager: SubscriptionManager
+    private let resourceManager: ResourceManager
     private let stateManager = StateManager.shared
 
     // MARK: rendering
@@ -69,6 +70,7 @@ class CelestiaDisplayController: AsyncGLViewController {
         initialFrameRate frameRate: Int,
         executor: CelestiaExecutor,
         subscriptionManager: SubscriptionManager,
+        resourceManager: ResourceManager,
         core: AppCore,
         userDefaults: UserDefaults,
         featureFlags: FeatureFlags
@@ -79,6 +81,7 @@ class CelestiaDisplayController: AsyncGLViewController {
         let api = AsyncGLAPI.openGLES3
 #endif
         self.subscriptionManager = subscriptionManager
+        self.resourceManager = resourceManager
         self.core = core
         self.executor = executor
         self.userDefaults = userDefaults
@@ -276,7 +279,7 @@ extension CelestiaDisplayController {
             FileManager.default.changeCurrentDirectoryPath(self.dataDirectoryURL.url.path)
             AppCore.setLocaleDirectory(self.dataDirectoryURL.url.appendingPathComponent("locale").path)
 
-            guard self.core.startSimulation(configFileName: self.configFileURL.url.path, extraDirectories: [UserDefaults.extraDirectory].compactMap{$0?.path}, progress: { (st) in
+            guard self.core.startSimulation(configFileName: self.configFileURL.url.path, extraDirectories: [UserDefaults.extraDirectory].compactMap{$0?.path}, luaHooks: resourceManager.installedLuaHooks(), progress: { (st) in
                 delegate?.celestiaDisplayController(self, loadingStatusUpdated: st)
             }) else {
                 shouldRetry = delegate?.celestiaDisplayControllerLoadingFailedShouldRetry(self) ?? false

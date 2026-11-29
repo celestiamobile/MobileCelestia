@@ -40,6 +40,8 @@ extension UserDefaults {
             try FileManager.default.createDirectory(at: extraDirectory, withIntermediateDirectories: true, attributes: nil)
             let scriptDirectory = parentDirectory.appendingPathComponent("scripts")
             try FileManager.default.createDirectory(at: scriptDirectory, withIntermediateDirectories: true, attributes: nil)
+            let hookDirectory = parentDirectory.appendingPathComponent("hooks")
+            try FileManager.default.createDirectory(at: hookDirectory, withIntermediateDirectories: true, attributes: nil)
         } catch _ {
             return nil
         }
@@ -48,6 +50,7 @@ extension UserDefaults {
 
     static let extraAddonDirectory: URL? = extraDirectory?.appendingPathComponent("extras")
     static let extraScriptDirectory: URL? = extraDirectory?.appendingPathComponent("scripts")
+    static let extraHookDirectory: URL? = extraDirectory?.appendingPathComponent("hooks")
 
     func currentDataDirectory() -> UniformedURL {
         return url(for: UserDefaultsKey.dataDirPath.rawValue, defaultValue: Self.defaultDataDirectory)

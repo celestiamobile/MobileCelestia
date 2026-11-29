@@ -1439,6 +1439,25 @@ public func advancedSettings(extraItems: [SettingItem]) -> SettingSection {
     #endif
     items.append(contentsOf: [
         SettingItem(
+            name: CelestiaString("Scripts", comment: "Script settings title"),
+            associatedItem: .common(item:
+                AssociatedCommonItem(
+                    title: CelestiaString("Scripts", comment: "Script settings title"),
+                    items: [
+                        SettingItem(
+                            name: CelestiaString("Script Run Mode", comment: "Setting for replacing scripts or running them concurrently"),
+                            associatedItem: .selection(item:
+                                AssociatedSelectionSingleItem(key: "scriptRunMode", options: [
+                                    .init(name: CelestiaString("Replace Existing Scripts", comment: "Script run mode option"), value: 0),
+                                    .init(name: CelestiaString("Run Concurrently", comment: "Script run mode option"), value: 1),
+                                ], defaultOption: 0)
+                            )
+                        )
+                    ]
+                )
+            )
+        ),
+        SettingItem(
             name: CelestiaString("Security", comment: "Security settings title"),
             associatedItem: .common(item:
                 AssociatedCommonItem(
