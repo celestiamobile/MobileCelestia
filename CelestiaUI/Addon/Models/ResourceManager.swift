@@ -46,6 +46,9 @@ public final class ResourceManager: @unchecked Sendable {
 
     func isInstalled(item: ResourceItem) -> Bool {
         guard let directory = contextDirectory(forAddon: item) else { return false }
+        if item.type == "hook" {
+            return installedHook(at: directory) != nil
+        }
         return FileManager.default.fileExists(atPath: directory.path)
     }
 
@@ -54,6 +57,12 @@ public final class ResourceManager: @unchecked Sendable {
             return extraScriptDirectory?.appendingPathComponent(item.id)
         }
         if item.type == "hook" {
+            for parent in hookSearchDirectories {
+                let directory = parent.appendingPathComponent(item.id)
+                if installedHook(at: directory) != nil {
+                    return directory
+                }
+            }
             return extraHookDirectory?.appendingPathComponent(item.id)
         }
         return extraAddonDirectory?.appendingPathComponent(item.id)
@@ -93,29 +102,57 @@ public final class ResourceManager: @unchecked Sendable {
                 }
             }
         }
-        if let hookDirectory = extraHookDirectory, let folders = try? fm.contentsOfDirectory(atPath: hookDirectory.path) {
-            for folder in folders {
-                let descriptionFile = hookDirectory.appendingPathComponent(folder).appendingPathComponent("description.json")
-                if let data = try? Data(contentsOf: descriptionFile),
-                   let content = try? JSONDecoder().decode(ResourceItem.self, from: data),
-                   content.id == folder, content.type == "hook" {
-                    items.append(content)
-                }
-            }
-        }
+        items.append(contentsOf: installedHookResources().map { $0.item })
         return items.sorted(by: { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
     }
 
+    private nonisolated var hookSearchDirectories: [URL] {
+        [extraHookDirectory, extraAddonDirectory].compactMap { $0 }
+    }
+
+    private nonisolated func installedHook(at directory: URL) -> ResourceItem? {
+        let descriptionFile = directory.appendingPathComponent("description.json")
+        guard FileManager.default.fileExists(atPath: descriptionFile.path) else { return nil }
+        do {
+            let item = try JSONDecoder().decode(ResourceItem.self, from: Data(contentsOf: descriptionFile))
+            return item.id == directory.lastPathComponent && item.type == "hook" ? item : nil
+        } catch {
+            NSLog("Unable to read hook add-on %@: %@", directory.path, String(describing: error))
+            return nil
+        }
+    }
+
+    private nonisolated func installedHookResources() -> [(item: ResourceItem, directory: URL)] {
+        var hooks: [(item: ResourceItem, directory: URL)] = []
+        var identifiers = Set<String>()
+        for parent in hookSearchDirectories {
+            let folders: [String]
+            do {
+                folders = try FileManager.default.contentsOfDirectory(atPath: parent.path)
+            } catch {
+                NSLog("Unable to list hook add-on directory %@: %@", parent.path, String(describing: error))
+                continue
+            }
+            for folder in folders {
+                let directory = parent.appendingPathComponent(folder)
+                if let item = installedHook(at: directory), identifiers.insert(item.id).inserted {
+                    hooks.append((item, directory))
+                }
+            }
+        }
+        return hooks
+    }
+
     public nonisolated func installedLuaHooks() -> [String] {
-        installedResources()
-            .filter { $0.type == "hook" }
-            .sorted { $0.id < $1.id }
-            .compactMap { item in
+        installedHookResources()
+            .sorted { $0.item.id < $1.item.id }
+            .compactMap { hook in
+                let item = hook.item
                 guard let mainScriptName = item.mainScriptName, !mainScriptName.isEmpty else {
                     NSLog("Unable to load hook add-on %@: mainScriptName is missing", item.id)
                     return nil
                 }
-                return extraHookDirectory?.appendingPathComponent(item.id).appendingPathComponent(mainScriptName).path
+                return hook.directory.appendingPathComponent(mainScriptName).path
             }
     }
 
@@ -125,6 +162,16 @@ public final class ResourceManager: @unchecked Sendable {
     }
 
     private func uninstallInternally(item: ResourceItem) throws {
+        if item.type == "hook" {
+            let directories = hookSearchDirectories.map { $0.appendingPathComponent(item.id) }
+                .filter { installedHook(at: $0) != nil }
+            if !directories.isEmpty {
+                for directory in directories {
+                    try FileManager.default.removeItem(at: directory)
+                }
+                return
+            }
+        }
         guard let folder = contextDirectory(forAddon: item) else { return }
         try FileManager.default.removeItem(at: folder)
     }
