@@ -1452,29 +1452,17 @@ public func advancedSettings(extraItems: [SettingItem]) -> SettingSection {
                                     .init(name: CelestiaString("Run Concurrently", comment: "Script run mode option"), value: 1),
                                 ], defaultOption: 0)
                             )
-                        )
-                    ]
-                )
-            )
-        ),
-        SettingItem(
-            name: CelestiaString("Security", comment: "Security settings title"),
-            associatedItem: .common(item:
-                AssociatedCommonItem(
-                    title: CelestiaString("Security", comment: "Security settings title"),
-                    sections: [
-                        .init(
-                            header: nil,
-                            rows: [
-                                SettingItem(name: CelestiaString("Script System Access Policy", comment: "Policy for managing lua script's access to the system"), subtitle: CelestiaString("Lua scripts' access to the file system", comment: "Note for Script System Access Policy"), associatedItem: .selection(item: 
-                                    AssociatedSelectionSingleItem(key: "scriptSystemAccessPolicy", options: [
-                                        .init(name: CelestiaString("Ask", comment: "Script system access policy option"), value: 0),
-                                        .init(name: CelestiaString("Allow", comment: "Script system access policy option"), value: 1),
-                                        .init(name: CelestiaString("Deny", comment: "Script system access policy option"), value: 2),
-                                    ], defaultOption: 1)
-                                ))
-                            ],
-                            footer: nil
+                        ),
+                        SettingItem(
+                            name: CelestiaString("Script System Access Policy", comment: "Policy for managing lua script's access to the system"),
+                            subtitle: CelestiaString("Lua scripts' access to the file system", comment: "Note for Script System Access Policy"),
+                            associatedItem: .selection(item:
+                                AssociatedSelectionSingleItem(key: "scriptSystemAccessPolicy", options: [
+                                    .init(name: CelestiaString("Ask", comment: "Script system access policy option"), value: 0),
+                                    .init(name: CelestiaString("Allow", comment: "Script system access policy option"), value: 1),
+                                    .init(name: CelestiaString("Deny", comment: "Script system access policy option"), value: 2),
+                                ], defaultOption: 1)
+                            )
                         )
                     ]
                 )
