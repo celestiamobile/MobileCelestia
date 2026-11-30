@@ -613,6 +613,7 @@
             { "path": "rendererfwd.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "ringrenderer.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "ringrenderer.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "ringslice.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
           ],
         }, {
           "kind": "group",
