@@ -18,7 +18,7 @@ import Foundation
 enum CelestiaRequest {
     case goTo(objectPath: String, latitude: Float, longitude: Float, distance: Double, distanceUnit: DistanceUnit, travelDuration: Double)
     case perform(objectPath: String, action: ObjectURLAction)
-    case runScript(scriptURL: URL)
+    case runScript(scriptURL: URL, mode: ScriptRunMode)
     case openURL(url: URL)
     case screenshot(outputURL: URL)
 }
@@ -174,8 +174,8 @@ class StateManager {
                         break
                     }
                 }
-            case let .runScript(scriptURL):
-                appCore.runScript(at: scriptURL.path)
+            case let .runScript(scriptURL, mode):
+                appCore.runScript(at: scriptURL.path, mode: mode)
             case let .openURL(url):
                 appCore.go(to: url.absoluteString)
             case let .screenshot(outputURL):

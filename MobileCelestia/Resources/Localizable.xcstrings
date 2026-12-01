@@ -50,6 +50,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld días"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -57,12 +63,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld días"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld días"
@@ -84,6 +84,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld jours"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -91,12 +97,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld jours"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld jours"
@@ -118,16 +118,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld giorno"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld giorni"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld giorno"
                     }
                   },
                   "other" : {
@@ -196,6 +196,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld dias"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -203,12 +209,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld dias"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld dias"
@@ -230,12 +230,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld день"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -246,6 +240,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld дней"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld день"
                     }
                   },
                   "other" : {
@@ -322,6 +322,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld meses"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -329,12 +335,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld meses"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld meses"
@@ -356,6 +356,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld mois"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -363,12 +369,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld mois"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld mois"
@@ -390,16 +390,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld mese"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld mesi"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld mese"
                     }
                   },
                   "other" : {
@@ -468,6 +468,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld meses"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -475,12 +481,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld meses"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld meses"
@@ -502,12 +502,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld месяц"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -518,6 +512,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld месяцев"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld месяц"
                     }
                   },
                   "other" : {
@@ -594,6 +594,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semanas"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -601,12 +607,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semanas"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semanas"
@@ -628,6 +628,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semaines"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -635,12 +641,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semaines"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semaines"
@@ -662,16 +662,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld settimana"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld settimane"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld settimana"
                     }
                   },
                   "other" : {
@@ -740,6 +740,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semanas"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -747,12 +753,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semanas"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semanas"
@@ -774,12 +774,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld неделю"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -790,6 +784,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld недель"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld неделю"
                     }
                   },
                   "other" : {
@@ -866,6 +866,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld años"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -873,12 +879,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld años"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld años"
@@ -900,6 +900,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld ans"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -907,12 +913,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld ans"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld ans"
@@ -934,16 +934,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld anno"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld anni"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld anno"
                     }
                   },
                   "other" : {
@@ -1012,6 +1012,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld anos"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1019,12 +1025,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld anos"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld anos"
@@ -1046,12 +1046,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld год"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1062,6 +1056,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld лет"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld год"
                     }
                   },
                   "other" : {
@@ -1136,6 +1136,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld días"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1143,12 +1149,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld días"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld días"
@@ -1170,6 +1170,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld jours"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1177,12 +1183,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld jours"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld jours"
@@ -1204,16 +1204,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld giorno"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld giorni"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld giorno"
                     }
                   },
                   "other" : {
@@ -1282,6 +1282,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld dias"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1289,12 +1295,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld dias"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld dias"
@@ -1316,12 +1316,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld дня"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1332,6 +1326,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld дней"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld дня"
                     }
                   },
                   "other" : {
@@ -1406,6 +1406,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld meses"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1413,12 +1419,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld meses"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld meses"
@@ -1440,6 +1440,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld mois"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1447,12 +1453,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld mois"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld mois"
@@ -1474,16 +1474,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld mese"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld mesi"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld mese"
                     }
                   },
                   "other" : {
@@ -1552,6 +1552,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld meses"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1559,12 +1565,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld meses"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld meses"
@@ -1586,12 +1586,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld месяца"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1602,6 +1596,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld месяцев"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld месяца"
                     }
                   },
                   "other" : {
@@ -1678,6 +1678,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semanas"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1685,12 +1691,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semanas"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semanas"
@@ -1712,6 +1712,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semaines"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1719,12 +1725,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semaines"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semaines"
@@ -1746,16 +1746,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld settimana"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld settimane"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld settimana"
                     }
                   },
                   "other" : {
@@ -1824,6 +1824,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld semanas"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1831,12 +1837,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld semanas"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld semanas"
@@ -1858,12 +1858,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld недели"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1874,6 +1868,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld недель"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld недели"
                     }
                   },
                   "other" : {
@@ -1950,6 +1950,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld años"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1957,12 +1963,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld años"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld años"
@@ -1984,6 +1984,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld ans"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -1991,12 +1997,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld ans"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld ans"
@@ -2018,16 +2018,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld anno"
-                    }
-                  },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld anni"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld anno"
                     }
                   },
                   "other" : {
@@ -2096,6 +2096,12 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld anos"
+                    }
+                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -2103,12 +2109,6 @@
                     }
                   },
                   "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld anos"
-                    }
-                  },
-                  "many" : {
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld anos"
@@ -2130,12 +2130,6 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%lld года"
-                    }
-                  },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
@@ -2146,6 +2140,12 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%lld лет"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%lld года"
                     }
                   },
                   "other" : {
@@ -2827,6 +2827,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追逐"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "comment" : "Display name for the default script run mode.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設"
           }
         }
       }
@@ -3539,6 +3605,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "飛行動畫應持續多少秒？"
+          }
+        }
+      }
+    },
+    "How would you like to run the script?" : {
+      "comment" : "Text displayed in a dialog when the user is asked how to run the script.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie möchten Sie das Skript ausführen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo quieres ejecutar el script?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment souhaitez-vous exécuter le script ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come vuoi eseguire lo script?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリプトをどのように実行しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크립트를 어떻게 실행하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você gostaria de executar o script?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как вы хотите запустить сценарий?"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您想以哪种方式运行脚本？"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您想以哪種方式執行腳本？"
           }
         }
       }
@@ -4651,6 +4783,72 @@
         }
       }
     },
+    "Replace Existing Scripts" : {
+      "comment" : "Displayed in the script run mode picker for the option to replace existing scripts.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandene Skripte ersetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar scripts existentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer les scripts existants"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisci gli script esistenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存のスクリプトを置き換える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 스크립트 대체"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substituir Scripts Existentes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить существующие сценарии"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换现有脚本"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代現有腳本"
+          }
+        }
+      }
+    },
     "Run ${scriptType} script ${scriptContent}" : {
       "localizations" : {
         "de" : {
@@ -4781,6 +4979,138 @@
         }
       }
     },
+    "Run Concurrently" : {
+      "comment" : "Display name for the script run mode option to run the script in a new process.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichzeitig ausführen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutar simultáneamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter simultanément"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegui contemporaneamente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同時に実行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동시에 실행"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executar Simultaneamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запустить одновременно"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并发运行"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同時執行"
+          }
+        }
+      }
+    },
+    "Run Mode" : {
+      "comment" : "The run mode for the script.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausführungsmodus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode d’exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità di esecuzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 모드"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de Execução"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим запуска"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行模式"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "執行模式"
+          }
+        }
+      }
+    },
     "Run script from ${file}" : {
       "localizations" : {
         "de" : {
@@ -4907,6 +5237,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腳本內容"
+          }
+        }
+      }
+    },
+    "Script Run Mode" : {
+      "comment" : "Type display representation for the script run mode enum.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriptausführungsmodus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ejecución del script"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode d’exécution du script"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità di esecuzione dello script"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリプトの実行モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크립트 실행 모드"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de Execução do Script"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим запуска сценария"
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脚本运行模式"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腳本執行模式"
           }
         }
       }
@@ -6933,6 +7329,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從文字還是從檔案執行腳本。"
+          }
+        }
+      }
+    },
+    "Whether to use the app setting, replace existing scripts, or run concurrently." : {
+      "comment" : "The run mode for the script.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ob die App-Einstellung verwendet, vorhandene Skripte ersetzt oder Skripte gleichzeitig ausgeführt werden sollen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se usará la configuración de la app, se reemplazarán los scripts existentes o se ejecutarán simultáneamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique s’il faut utiliser le réglage de l’app, remplacer les scripts existants ou les exécuter simultanément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usare l’impostazione dell’app, sostituire gli script esistenti o eseguirli contemporaneamente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの設定を使用するか、既存のスクリプトを置き換えるか、同時に実行するか。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 설정을 사용할지, 기존 스크립트를 대체할지, 동시에 실행할지 선택합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se deve usar a configuração do app, substituir os scripts existentes ou executá-los simultaneamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать настройку приложения, заменить существующие сценарии или запускать их одновременно."
+          }
+        },
+        "zh_CN" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用应用设置、替换现有脚本，还是并发运行。"
+          }
+        },
+        "zh_TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 App 設定、取代現有腳本，還是同時執行。"
           }
         }
       }

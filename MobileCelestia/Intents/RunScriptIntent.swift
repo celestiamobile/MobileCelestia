@@ -10,6 +10,7 @@
 //
 
 import AppIntents
+import CelestiaCore
 import CelestiaFoundation
 import Foundation
 import UniformTypeIdentifiers
@@ -40,6 +41,31 @@ enum ScriptSourceEnum: String, AppEnum {
         .text: "Text",
         .file: "File"
     ]
+}
+
+enum ScriptRunModeEnum: String, AppEnum {
+    case `default`
+    case replace
+    case concurrent
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Script Run Mode")
+
+    static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
+        .default: "Default",
+        .replace: "Replace Existing Scripts",
+        .concurrent: "Run Concurrently"
+    ]
+
+    var mode: ScriptRunMode {
+        switch self {
+        case .default:
+            return .default
+        case .replace:
+            return .replace
+        case .concurrent:
+            return .concurrent
+        }
+    }
 }
 
 @available(iOS 18, visionOS 2, *)
@@ -90,16 +116,26 @@ struct RunScriptIntent: AppIntent {
     )
     var file: IntentFile?
 
+    @Parameter(
+        title: "Run Mode",
+        description: "Whether to use the app setting, replace existing scripts, or run concurrently.",
+        default: .default,
+        requestValueDialog: IntentDialog("How would you like to run the script?")
+    )
+    var runMode: ScriptRunModeEnum
+
     static var parameterSummary: some ParameterSummary {
         Switch(\.$source) {
             Case(.file) {
                 Summary("Run script from \(\.$file)") {
                     \.$source
+                    \.$runMode
                 }
             }
             DefaultCase {
                 Summary("Run \(\.$scriptType) script \(\.$scriptContent)") {
                     \.$source
+                    \.$runMode
                 }
             }
         }
@@ -138,7 +174,7 @@ struct RunScriptIntent: AppIntent {
             try data.write(to: scriptURL, options: .atomic)
         }
 
-        try await stateManager.waitForInitialization(.celestia(.runScript(scriptURL: scriptURL)))
+        try await stateManager.waitForInitialization(.celestia(.runScript(scriptURL: scriptURL, mode: runMode.mode)))
         return .result()
     }
 
