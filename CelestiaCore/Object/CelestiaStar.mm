@@ -14,6 +14,8 @@
 #import "CelestiaUniversalCoord+Private.h"
 #import "CelestiaUtil.h"
 
+#include <fmt/format.h>
+
 @implementation CelestiaStar(Private)
 
 - (instancetype)initWithStar:(Star *)star
@@ -42,7 +44,8 @@
 }
 
 - (NSString *)spectralType {
-    return [NSString stringWithUTF8String:[self star]->getSpectralType()];
+    const auto spectralType = fmt::format("{}", [self star]->getSpectralType());
+    return [NSString stringWithUTF8String:spectralType.c_str()];
 }
 
 - (float)apparentMagnitude:(float)m {

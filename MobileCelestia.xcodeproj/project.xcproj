@@ -304,6 +304,7 @@
             { "path": "filetype.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "filetype.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "flag.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "fmtutil.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "formatnum.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "formatnum.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "fsutils.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
