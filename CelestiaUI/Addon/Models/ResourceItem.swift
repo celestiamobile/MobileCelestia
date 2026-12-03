@@ -19,4 +19,10 @@ public struct ResourceItem: Codable, Hashable, Sendable {
     let publishTime: Date?
     let objectName: String?
     let mainScriptName: String?
+    let minVersion: Int?
+    let maxVersion: Int?
+
+    func supports(apiVersion: Int) -> Bool {
+        (minVersion.map { apiVersion >= $0 } ?? true) && (maxVersion.map { apiVersion <= $0 } ?? true)
+    }
 }

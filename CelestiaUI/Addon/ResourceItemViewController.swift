@@ -323,7 +323,20 @@ public class ResourceItemViewController: UIViewController {
     }
 
     @objc private func updateButtonClicked() {
-        viewModel.resourceManager.reinstall(item: viewModel.item)
+        startDownload(isUpdate: true)
+    }
+
+    private func startDownload(isUpdate: Bool) {
+        let item = viewModel.item
+        guard item.supports(apiVersion: AppCore.apiVersion()) else {
+            showError(CelestiaString("This add-on is not compatible with this version of Celestia.", comment: ""))
+            return
+        }
+        if isUpdate {
+            viewModel.resourceManager.reinstall(item: item)
+        } else {
+            viewModel.resourceManager.download(item: item)
+        }
         viewModel.state = .downloading
         updateUI()
     }
@@ -376,10 +389,7 @@ public class ResourceItemViewController: UIViewController {
             return
         }
 
-        // Download
-        viewModel.resourceManager.download(item: viewModel.item)
-        viewModel.state = .downloading
-        updateUI()
+        startDownload(isUpdate: false)
     }
 
     @objc private func shareAddon(_ sender: UIBarButtonItem) {
