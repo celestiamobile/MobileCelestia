@@ -164,6 +164,10 @@ private:
     return self;
 }
 
++ (NSInteger)apiVersion {
+    return CelestiaCore::apiVersion();
+}
+
 + (BOOL)initGL {
     return static_cast<BOOL>(celestia::gl::init());
 }

@@ -7,6 +7,7 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+import CelestiaCore
 import Foundation
 
 public extension URL {
@@ -30,7 +31,7 @@ public extension URL {
             URLQueryItem(name: "lang", value: language),
             URLQueryItem(name: "platform", value: platform),
             URLQueryItem(name: "transparentBackground", value: "true"),
-            URLQueryItem(name: "api", value: "2"),
+            URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
         if CommonWebViewController.supportsNativeGuideHeader {
             queryItems.append(URLQueryItem(name: "titleVisibility", value: "collapsed"))
@@ -71,7 +72,7 @@ public extension URL {
             URLQueryItem(name: "lang", value: language),
             URLQueryItem(name: "platform", value: platform),
             URLQueryItem(name: "transparentBackground", value: "true"),
-            URLQueryItem(name: "api", value: "2"),
+            URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
         if CommonWebViewController.supportsNativeGuideHeader {
             queryItems.append(URLQueryItem(name: "titleVisibility", value: "collapsed"))
@@ -101,7 +102,7 @@ public extension URL {
             URLQueryItem(name: "platform", value: platform),
             URLQueryItem(name: "titleVisibility", value: "collapsed"),
             URLQueryItem(name: "transparentBackground", value: "true"),
-            URLQueryItem(name: "api", value: "2"),
+            URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
         return components.url!
     }

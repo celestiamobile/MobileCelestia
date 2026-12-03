@@ -139,6 +139,7 @@ NS_SWIFT_NAME(AppCore)
 
 - (instancetype)init;
 
++ (NSInteger)apiVersion;
 + (BOOL)initGL;
 
 - (BOOL)startSimulationWithConfigFileName:(nullable NSString *)configFileName extraDirectories:(nullable NSArray<NSString *> *)extraDirectories progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter NS_SWIFT_NAME(startSimulation(configFileName:extraDirectories:progress:));
