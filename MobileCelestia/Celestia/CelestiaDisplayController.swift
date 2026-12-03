@@ -142,20 +142,25 @@ class CelestiaDisplayController: AsyncGLViewController {
             return nil
         }
 
-        snapshot.frame = view.bounds
-        snapshot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        snapshot.isUserInteractionEnabled = false
-        snapshot.accessibilityElementsHidden = true
-        view.addSubview(snapshot)
+        func installOverlay(_ overlay: UIView) {
+            overlay.isUserInteractionEnabled = false
+            overlay.accessibilityElementsHidden = true
+            overlay.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(overlay)
+            NSLayoutConstraint.activate([
+                overlay.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                overlay.topAnchor.constraint(equalTo: view.topAnchor),
+                overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            ])
+        }
+
+        installOverlay(snapshot)
         resizeSnapshot = snapshot
 
         if !UIAccessibility.isReduceTransparencyEnabled {
             let blur = UIVisualEffectView(effect: UIBlurEffect(style: .regular))
-            blur.frame = view.bounds
-            blur.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            blur.isUserInteractionEnabled = false
-            blur.accessibilityElementsHidden = true
-            view.addSubview(blur)
+            installOverlay(blur)
             resizeBlur = blur
         }
 
