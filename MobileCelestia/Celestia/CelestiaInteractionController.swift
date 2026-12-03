@@ -927,13 +927,13 @@ extension CelestiaInteractionController: UIGestureRecognizerDelegate {
         if gestureRecognizer === showControlViewGesture {
             return !isControlViewVisible
         }
-        #endif
         var area = gestureRecognizer.view!.bounds.inset(by: gestureRecognizer.view!.safeAreaInsets)
         // reserve area
         area = area.insetBy(dx: 16, dy: 16)
         if !area.contains(gestureRecognizer.location(in: gestureRecognizer.view)) {
             return false
         }
+        #endif
         return true
     }
 }
