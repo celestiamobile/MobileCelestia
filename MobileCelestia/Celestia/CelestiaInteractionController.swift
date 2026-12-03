@@ -900,8 +900,8 @@ extension CelestiaInteractionController {
 }
 
 extension CelestiaInteractionController: UIGestureRecognizerDelegate {
+    #if !targetEnvironment(macCatalyst)
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-        #if !targetEnvironment(macCatalyst)
         let isTransform = isTouchTransform(gestureRecognizer)
         let otherIsTransform = isTouchTransform(otherGestureRecognizer)
         if isTransform && otherIsTransform {
@@ -912,30 +912,20 @@ extension CelestiaInteractionController: UIGestureRecognizerDelegate {
             otherIsTransform && gestureRecognizer === singleTouchPanGesture {
             return singleTouchPanGesture?.buttonMask.isEmpty == true
         }
-        #endif
         return false
     }
 
-    #if !targetEnvironment(macCatalyst)
     private func isTouchTransform(_ gesture: UIGestureRecognizer) -> Bool {
         return gesture === touchPinchGesture || gesture === rotationGesture || gesture === touchPanGesture
     }
-    #endif
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        #if !targetEnvironment(macCatalyst)
         if gestureRecognizer === showControlViewGesture {
             return !isControlViewVisible
         }
-        var area = gestureRecognizer.view!.bounds.inset(by: gestureRecognizer.view!.safeAreaInsets)
-        // reserve area
-        area = area.insetBy(dx: 16, dy: 16)
-        if !area.contains(gestureRecognizer.location(in: gestureRecognizer.view)) {
-            return false
-        }
-        #endif
         return true
     }
+    #endif
 }
 
 extension CelestiaInteractionController: UIContextMenuInteractionDelegate {
