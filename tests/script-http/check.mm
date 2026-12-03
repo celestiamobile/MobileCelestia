@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "CelestiaScriptHTTP.h"
+#include <celscript/common/httpdownload.h>
 #include <cassert>
+#include <filesystem>
+#include <fstream>
 #include <thread>
 
 using namespace celestia::scripts;
 using namespace std::chrono_literals;
+namespace fs = std::filesystem;
 
 static HttpResponse fetch(const HttpRequestOptions& options)
 {
@@ -22,10 +26,78 @@ static HttpResponse fetch(const HttpRequestOptions& options)
     std::abort();
 }
 
+static void checkDownloads(const std::string& base, const fs::path& directory)
+{
+    auto target = directory / "célestia.bin";
+    auto contents = [&] {
+        std::ifstream in(target, std::ios::binary);
+        assert(in);
+        return std::string(std::istreambuf_iterator<char>(in), {});
+    };
+    auto hasStagingFile = [&](bool requireData = false) {
+        for (const auto& entry : fs::directory_iterator(directory))
+            if (entry.path() != target && (!requireData || entry.file_size() > 0)) return true;
+        return false;
+    };
+    std::ofstream(target) << "original";
+    HttpRequestOptions options;
+    options.url = base + "/download";
+    assert(!fetch(options).error.empty()); // Larger than the in-memory limit.
+    options.saveTo = target.string();
+    {
+        auto r = fetch(options);
+        assert(r.status == 200 && r.error.empty() && r.body.empty() && r.download);
+        assert(r.download->size() == 2 * 1024 * 1024 && contents() == "original");
+    }
+    assert(!hasStagingFile() && contents() == "original");
+    {
+        auto r = fetch(options);
+        assert(r.download && r.download->commit());
+        std::string expected;
+        for (int i = 0; i < 8192; ++i)
+            for (int b = 0; b < 256; ++b) expected.push_back(static_cast<char>(b));
+        assert(contents() == expected && !hasStagingFile());
+    }
+    std::ofstream(target) << "original";
+    options.url = base + "/missing";
+    auto missing = fetch(options);
+    assert(missing.status == 404 && missing.error.empty() && missing.body.empty() && !missing.download);
+    assert(contents() == "original" && !hasStagingFile());
+    for (auto path : {"/length/short", "/short-missing", "/interrupted-chunk", "/gzip", "/unframed-oversized"}) {
+        options.url = base + path;
+        auto r = fetch(options);
+        assert(r.status == 0 && !r.error.empty() && r.body.empty() && !r.download);
+        assert(contents() == "original" && !hasStagingFile());
+    }
+    options.url = base + "/oversized";
+    assert(fetch(options).error == "Invalid or oversized HTTP content length");
+    assert(contents() == "original" && !hasStagingFile());
+    options.url = base + "/partial-download";
+    auto request = CelestiaCreateScriptHTTPRequest(options);
+    assert(request);
+    auto until = std::chrono::steady_clock::now() + 5s;
+    while (!hasStagingFile(true) && std::chrono::steady_clock::now() < until)
+        std::this_thread::sleep_for(2ms);
+    assert(hasStagingFile(true) && contents() == "original");
+    request->cancel();
+    until = std::chrono::steady_clock::now() + 5s;
+    while (hasStagingFile() && std::chrono::steady_clock::now() < until)
+        std::this_thread::sleep_for(2ms);
+    assert(!request->takeResponse() && !hasStagingFile() && contents() == "original");
+
+    options.url = base + "/empty";
+    auto empty = fetch(options);
+    assert(empty.status == 204 && empty.download && empty.download->size() == 0);
+    assert(contents() == "original" && empty.download->commit() && contents().empty());
+    options.saveTo = (directory / "absent" / "out").string();
+    assert(!fetch(options).error.empty());
+}
+
 int main(int argc, char **argv)
 {
-    assert(argc == 3);
+    assert(argc == 4);
     std::string base = argv[1];
+    checkDownloads(base, argv[3]);
     HttpRequestOptions options;
     options.url = base + "/echo";
     options.method = "CONNECT";

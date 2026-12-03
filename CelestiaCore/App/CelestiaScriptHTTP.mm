@@ -3,6 +3,8 @@
 #import <Foundation/Foundation.h>
 #include "CelestiaScriptHTTP.h"
 
+#include <celscript/common/httpdownload.h>
+
 #include <algorithm>
 #include <charconv>
 #include <future>
@@ -86,6 +88,7 @@ public:
     {
         [task cancel];
         task = nil;
+        response = {}; // Drop any finished but undelivered staging file.
     }
 
 private:
@@ -101,11 +104,15 @@ private:
 @public
     std::promise<HttpResponse> completion;
     dispatch_source_t deadline;
+    std::chrono::steady_clock::time_point expires;
     size_t bodyLimit;
+    size_t errorLimit;
+    std::string saveTo;
     unsigned int redirectsLeft;
 @private
     HttpResponse result;
     bool permitsBody;
+    size_t receivedBytes;
     std::optional<size_t> expectedBytes;
 }
 @end
@@ -194,6 +201,15 @@ private:
                     expectedBytes = n;
                 }
             }
+            if (result.error.empty() && !saveTo.empty() && status >= 200 && status < 300) {
+                try {
+                    result.download = HttpDownload::create(saveTo);
+                    if (!result.download)
+                        result.error = "Cannot create HTTP download";
+                } catch (const std::bad_alloc&) {
+                    result.error = "Out of memory";
+                }
+            }
             if (result.error.empty()) {
                 result.status = static_cast<int>(http.statusCode);
                 reply(NSURLSessionResponseAllow);
@@ -212,15 +228,24 @@ private:
     if (data.length && !permitsBody) {
         result.error = "Unexpected HTTP response body";
         [task cancel];
-    } else if (data.length > bodyLimit - result.body.size()) {
+    } else if (data.length > bodyLimit - receivedBytes ||
+               (expectedBytes && data.length > *expectedBytes - receivedBytes)) {
         result.error = "HTTP response body exceeds size limit";
         [task cancel];
     } else if (data.length) {
-        try {
-            result.body.append(static_cast<const char *>(data.bytes), data.length);
-        } catch (const std::bad_alloc&) {
-            result.error = "Out of memory";
-            [task cancel];
+        receivedBytes += data.length;
+        if (result.download) {
+            if (!result.download->write(data.bytes, data.length)) {
+                result.error = "Cannot write HTTP download";
+                [task cancel];
+            }
+        } else if (saveTo.empty()) {
+            try {
+                result.body.append(static_cast<const char *>(data.bytes), data.length);
+            } catch (const std::bad_alloc&) {
+                result.error = "Out of memory";
+                [task cancel];
+            }
         }
     }
 }
@@ -243,11 +268,15 @@ private:
     dispatch_source_cancel(deadline);
     if (error && result.error.empty())
         result.error = "HTTP transport error";
-    if (result.error.empty() && expectedBytes && result.body.size() != *expectedBytes)
+    if (result.error.empty() && expectedBytes && receivedBytes != *expectedBytes)
         result.error = "Incomplete HTTP response body";
+    if (result.error.empty() && result.download && !result.download->finish())
+        result.error = "Cannot finish HTTP download";
+    if (result.error.empty() && result.download && std::chrono::steady_clock::now() >= expires)
+        result.error = "HTTP download timed out";
     if (!result.error.empty()) {
-        if (result.error.size() > bodyLimit) result.error.resize(bodyLimit);
-        result = { 0, {}, {}, std::move(result.error) };
+        if (result.error.size() > errorLimit) result.error.resize(errorLimit);
+        result = { 0, {}, {}, std::move(result.error), {} };
     }
     completion.set_value(std::move(result));
     [session finishTasksAndInvalidate];
@@ -298,7 +327,10 @@ try
         config.URLCredentialStorage = nil;
         config.timeoutIntervalForResource = std::chrono::duration<double>(options.timeout).count();
         CelestiaScriptHTTPDelegate *delegate = [CelestiaScriptHTTPDelegate new];
-        delegate->bodyLimit = options.maxResponseBytes;
+        delegate->expires = std::chrono::steady_clock::now() + options.timeout;
+        delegate->saveTo = options.saveTo;
+        delegate->bodyLimit = options.saveTo.empty() ? options.maxResponseBytes : MaxHttpDownloadBytes;
+        delegate->errorLimit = options.maxResponseBytes;
         delegate->redirectsLeft = options.maxRedirects;
         auto handle = std::make_unique<ScriptHttpRequest>(delegate->completion.get_future());
         auto queue = dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0);

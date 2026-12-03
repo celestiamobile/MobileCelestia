@@ -144,6 +144,7 @@
               "path": "common",
               "children": [
                 { "path": "scriptmaps.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+                { "path": "httpdownload.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "httprequest.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "scriptmaps.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "script.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },

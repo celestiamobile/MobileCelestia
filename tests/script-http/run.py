@@ -2,6 +2,7 @@
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import gzip
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -45,9 +46,39 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.startswith("/length/"):
-            lengths = {"invalid": "3garbage", "conflict": "3, 8", "overflow": "9223372036854775808", "short": "8"}
-            self.send_response(200)
+        if self.path in ("/download", "/empty", "/oversized", "/unframed-oversized", "/partial-download"):
+            self.send_response(204 if self.path == "/empty" else 200)
+            if self.path == "/oversized":
+                self.send_header("Content-Length", str(64 * 1024 * 1024 + 1))
+            if self.path in ("/download", "/partial-download"):
+                self.send_header("Content-Length", str(2 * 1024 * 1024))
+            self.end_headers()
+            block = bytes(range(256)) * 256
+            try:
+                if self.path == "/download":
+                    for _ in range(32):
+                        self.wfile.write(block)
+                elif self.path == "/unframed-oversized":
+                    for _ in range(1024):
+                        self.wfile.write(block)
+                    self.wfile.write(b"x")
+                elif self.path == "/oversized":
+                    # Keep the declared body open: failure must not rely on early EOF.
+                    self.wfile.write(block)
+                    self.connection.settimeout(8)
+                    self.connection.recv(1)
+                elif self.path == "/partial-download":
+                    self.wfile.write(block)
+                    self.connection.settimeout(8)
+                    self.server.download_closed = self.connection.recv(1) == b""
+            except (BrokenPipeError, ConnectionResetError):
+                if self.path == "/partial-download":
+                    self.server.download_closed = True
+            return
+        if self.path.startswith("/length/") or self.path == "/short-missing":
+            lengths = {"invalid": "3garbage", "conflict": "3, 8", "overflow": "9223372036854775808",
+                       "short": "8", "short-missing": "8"}
+            self.send_response(404 if self.path == "/short-missing" else 200)
             self.send_header("Content-Length", lengths[self.path.rsplit("/", 1)[1]])
             self.end_headers()
             self.wfile.write(b"abc")
@@ -126,20 +157,24 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     app = root / "CelestiaCore/App"
-    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         binary = Path(tmp) / "check"
+        downloads = Path(tmp) / "downloads"
+        downloads.mkdir()
         subprocess.run(["xcrun", "clang++", "-std=c++20", "-fobjc-arc", "-framework", "Foundation",
                         "-I", root.parent / "Celestia/src", "-I", app, app / "CelestiaScriptHTTP.mm",
-                        Path(__file__).with_name("check.mm"), "-o", binary], check=True)
+                        Path(__file__).with_name("check.mm"), "-o", binary], env={**os.environ, "TMPDIR": tmp}, check=True)
         server.cross_origin_followed = False
         server.auth_calls = 0
         server.stalled_closed = False
+        server.download_closed = False
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             subprocess.run([binary, f"http://127.0.0.1:{server.server_port}",
-                            f"http://LOCALHOST:{server.server_port}"], check=True, timeout=20)
+                            f"http://LOCALHOST:{server.server_port}", downloads], check=True, timeout=30)
             assert not server.cross_origin_followed
             assert server.auth_calls == 1, server.auth_calls
             assert server.stalled_closed
+            assert server.download_closed
         finally:
             server.shutdown()
