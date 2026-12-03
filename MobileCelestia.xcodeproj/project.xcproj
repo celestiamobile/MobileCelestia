@@ -144,6 +144,7 @@
               "path": "common",
               "children": [
                 { "path": "scriptmaps.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+                { "path": "httprequest.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "scriptmaps.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "script.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "script.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
@@ -177,6 +178,8 @@
                 { "path": "celx_internal.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "celx_observer.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "celx.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
+                { "path": "celx_http.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
+                { "path": "celx_http.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "celx_celestia.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "celx_gl.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "celx_category.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },

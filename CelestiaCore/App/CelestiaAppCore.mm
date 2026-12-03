@@ -13,6 +13,7 @@
 
 #import "CelestiaAppCore+Private.h"
 #import "CelestiaAppCore+Setting.h"
+#include "CelestiaScriptHTTP.h"
 #import "CelestiaAppState+Private.h"
 #import "CelestiaSimulation+Private.h"
 
@@ -125,6 +126,7 @@ private:
         _initialized = NO;
         _simulation = nil;
         core = new CelestiaCore;
+        core->setHttpRequestHandler(CelestiaCreateScriptHTTPRequest);
         __weak CelestiaAppCore *weakSelf = self;
         alerter = std::make_unique<AppCoreAlerter>(^(NSString *error) {
             [[weakSelf delegate] celestiaAppCoreFatalErrorHappened:error];
