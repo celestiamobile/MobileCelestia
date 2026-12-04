@@ -65,6 +65,7 @@ class CelestiaInteractionController: UIViewController {
     }
 
     struct Constants {
+        static let pointerDragThreshold: CGFloat = 4
         static let controlViewMarginTrailing: CGFloat = 8
         static let controlViewHideAnimationDuration: TimeInterval = 0.2
         static let controlViewShowAnimationDuration: TimeInterval = 0.2
@@ -141,8 +142,11 @@ class CelestiaInteractionController: UIViewController {
     private let isTwoFingerPanAndRotationEnabled: Bool
     #endif
     private var currentPanPoint: CGPoint?
+    private var currentPanButton: MouseButton?
+    private var pendingPointerDragOrigin: CGPoint?
     #if targetEnvironment(macCatalyst)
     private var currentPanStartPoint: CGPoint?
+    private var panCursorHidden = false
     #endif
     private var currentPinchScale: CGFloat?
 
@@ -630,7 +634,14 @@ extension CelestiaInteractionController {
         pan1.minimumNumberOfTouches = 1
         pan1.maximumNumberOfTouches = 1
         pan1.delegate = self
-        pan1.supportedMouseButtons = [.primary, .secondary]
+        // A tap recognizer only reports release. Track the primary press through
+        // release so a stationary click and a drag share one down/up pair.
+        let primaryPress = UILongPressGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        primaryPress.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+        primaryPress.minimumPressDuration = 0
+        primaryPress.allowableMovement = .greatestFiniteMagnitude
+        targetInteractionView.addGestureRecognizer(primaryPress)
+        pan1.supportedMouseButtons = .secondary
         targetInteractionView.addGestureRecognizer(pan1)
         #if !targetEnvironment(macCatalyst)
         singleTouchPanGesture = pan1
@@ -662,11 +673,12 @@ extension CelestiaInteractionController {
         targetInteractionView.addGestureRecognizer(rotationGesture)
         #endif
 
+        #if !targetEnvironment(macCatalyst)
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        tap.allowedTouchTypes = [UITouch.TouchType.direct, .indirect, .pencil].map { NSNumber(value: $0.rawValue) }
         tap.delegate = self
         targetInteractionView.addGestureRecognizer(tap)
 
-        #if !targetEnvironment(macCatalyst)
         showControlViewGesture.edges = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
         showControlViewGesture.delegate = self
         targetInteractionView.addGestureRecognizer(showControlViewGesture)
@@ -787,17 +799,21 @@ extension CelestiaInteractionController {
         }
     }
 
-    @objc private func handlePan(_ pan: UIPanGestureRecognizer) {
+    @objc private func handlePan(_ pan: UIGestureRecognizer) {
         let location = pan.location(with: renderingTargetGeometry)
         let modifiers = pan.modifierFlags
+        #if targetEnvironment(macCatalyst)
+        let button: MouseButton = pan is UILongPressGestureRecognizer ? .left : .right
+        #else
         let button: MouseButton
-        if pan.buttonMask.contains(.primary) {
+        if pan is UILongPressGestureRecognizer {
             button = .left
         } else if pan.buttonMask.contains(.secondary) {
             button = .right
         } else {
             button = interactionMode.button
         }
+        #endif
         switch pan.state {
         case .possible:
             break
@@ -806,36 +822,51 @@ extension CelestiaInteractionController {
             if infiniteDragging {
                 currentPanStartPoint = MacBridge.currentMouseLocation
             }
-            if hideCursorDuringDragging {
-                NSCursor.hide()
-            }
             #endif
             currentPanPoint = location
-            executor.runAsynchronously { $0.mouseButtonDown(at: location, modifiers: UInt(modifiers.rawValue), with: button) }
+            currentPanButton = button
+            pendingPointerDragOrigin = pan is UILongPressGestureRecognizer ? pan.location(in: pan.view) : nil
+            executor.runAsynchronously { $0.mouseButtonDown(at: location, modifiers: 0, with: button) }
         case .changed:
-            let current = currentPanPoint!
+            guard let current = currentPanPoint, let button = currentPanButton else { return }
+            if let origin = pendingPointerDragOrigin {
+                let point = pan.location(in: pan.view)
+                guard hypot(point.x - origin.x, point.y - origin.y) >= Constants.pointerDragThreshold else { return }
+                pendingPointerDragOrigin = nil
+            }
             let offset = CGPoint(x: location.x - current.x, y: location.y - current.y)
+            guard offset != .zero else { return }
             currentPanPoint = location
             #if targetEnvironment(macCatalyst)
+            if hideCursorDuringDragging, !panCursorHidden {
+                NSCursor.hide()
+                panCursorHidden = true
+            }
             let baseModifier: UInt = 0
             #else
-            let baseModifier: UInt = EventModifier.touch.rawValue
+            let baseModifier: UInt = pan is UILongPressGestureRecognizer ? 0 : EventModifier.touch.rawValue
             #endif
             executor.runAsynchronously { $0.mouseMove(by: offset, modifiers: UInt(modifiers.rawValue) | baseModifier, with: button) }
-        case .ended, .cancelled, .failed:
-            fallthrough
-        @unknown default:
+        case .ended, .cancelled:
+            guard let button = currentPanButton else { return }
             #if targetEnvironment(macCatalyst)
-            if let startLocation = currentPanStartPoint {
-                CGWarpMouseCursorPosition(startLocation)
-                currentPanStartPoint = nil
-            }
-            if hideCursorDuringDragging {
+            if panCursorHidden {
+                if let startLocation = currentPanStartPoint {
+                    CGWarpMouseCursorPosition(startLocation)
+                }
                 NSCursor.unhide()
+                panCursorHidden = false
             }
+            currentPanStartPoint = nil
             #endif
-            executor.runAsynchronously { $0.mouseButtonUp(at: location, modifiers: UInt(modifiers.rawValue), with: button) }
+            executor.runAsynchronously { $0.mouseButtonUp(at: location, modifiers: 0, with: button) }
             currentPanPoint = nil
+            currentPanButton = nil
+            pendingPointerDragOrigin = nil
+        case .failed:
+            break
+        @unknown default:
+            break
         }
     }
 
