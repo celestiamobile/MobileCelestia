@@ -34,6 +34,7 @@ class CelestiaDisplayController: AsyncGLViewController {
 
     private nonisolated(unsafe) var isLoaded = false
     private nonisolated let useSystemFonts: Bool
+    private nonisolated let useInteractionInertia: Bool
     private var isInBackground = false
 
     private var isReady: Bool {
@@ -87,6 +88,7 @@ class CelestiaDisplayController: AsyncGLViewController {
         self.executor = executor
         self.userDefaults = userDefaults
         self.useSystemFonts = featureFlags.systemFonts
+        self.useInteractionInertia = featureFlags.interactionInertia
         super.init(msaaEnabled: msaaEnabled, initialFrameRate: frameRate, api: api, multiThreaded: false, executor: executor)
 
         if #available(iOS 17, *) {
@@ -303,6 +305,8 @@ extension CelestiaDisplayController {
             }
 
             self.core.load(userDefaults, withAppDefaultsAtPath: Bundle.app.path(forResource: "defaults", ofType: "plist"))
+            self.core.enableInteractionInertia = useInteractionInertia &&
+                (userDefaults.object(forKey: "enableInteractionInertia") as? Bool ?? true)
             success = true
         }
 

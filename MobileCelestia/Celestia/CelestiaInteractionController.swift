@@ -17,6 +17,7 @@ import TipKit
 import simd
 #endif
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 @MainActor
 protocol CelestiaInteractionControllerDelegate: AnyObject {
@@ -142,6 +143,8 @@ class CelestiaInteractionController: UIViewController {
     private let isTwoFingerPanAndRotationEnabled: Bool
     #endif
     private var currentPanPoint: CGPoint?
+    private weak var currentPanGesture: UIGestureRecognizer?
+    private let interruptingTouches = NSHashTable<UITouch>.weakObjects()
     private var currentPanButton: MouseButton?
     private var pendingPointerDragOrigin: CGPoint?
     #if targetEnvironment(macCatalyst)
@@ -266,6 +269,11 @@ class CelestiaInteractionController: UIViewController {
         setUpGestures()
         setUpGameControllerManager()
 
+        NotificationCenter.default.addObserver(self, selector: #selector(interruptForNotification(_:)), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(interruptForNotification(_:)), name: UIScene.willDeactivateNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(interruptForNotification(_:)), name: UIWindow.didResignKeyNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(interruptForNotification(_:)), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+
         core.delegate = self
 
         #if !targetEnvironment(macCatalyst)
@@ -285,12 +293,69 @@ class CelestiaInteractionController: UIViewController {
         super.viewDidLayoutSubviews()
         showControlViewGesture.edges = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
     }
+    #endif
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        cancelInteraction()
+        #if !targetEnvironment(macCatalyst)
         dismissControlViewRestoreHint()
+        #endif
     }
-    #endif
+
+    private func interruptInertia() {
+        executor.runAsynchronously { $0.interactionUpdate(.cancel, timestamp: 0, inputAge: 0) }
+    }
+
+    private func cancelInteraction() {
+        for gesture in targetInteractionView.gestureRecognizers ?? [] where gesture.isEnabled {
+            gesture.isEnabled = false
+            gesture.isEnabled = true
+        }
+        cancelHeldPan()
+        currentPinchScale = nil
+        #if !targetEnvironment(macCatalyst)
+        currentTwoFingerPanPoint = nil
+        #endif
+        interruptInertia()
+    }
+
+    private func cancelHeldPan() {
+        guard let button = currentPanButton, let location = currentPanPoint else { return }
+        executor.runAsynchronously { $0.mouseButtonCancel(at: location, modifiers: 0, with: button) }
+        clearHeldPan()
+    }
+
+    private func clearHeldPan() {
+        #if targetEnvironment(macCatalyst)
+        if panCursorHidden {
+            if let startLocation = currentPanStartPoint {
+                CGWarpMouseCursorPosition(startLocation)
+            }
+            NSCursor.unhide()
+            panCursorHidden = false
+        }
+        currentPanStartPoint = nil
+        #endif
+        currentPanPoint = nil
+        currentPanGesture = nil
+        currentPanButton = nil
+        pendingPointerDragOrigin = nil
+    }
+
+    @objc private func interruptForNotification(_ notification: Notification) {
+        if notification.name == UIAccessibility.reduceMotionStatusDidChangeNotification {
+            interruptInertia()
+            return
+        }
+        if let scene = notification.object as? UIScene, scene !== viewIfLoaded?.window?.windowScene {
+            return
+        }
+        if let window = notification.object as? UIWindow, window !== viewIfLoaded?.window {
+            return
+        }
+        cancelInteraction()
+    }
 }
 
 #if !targetEnvironment(macCatalyst)
@@ -325,6 +390,7 @@ extension CelestiaInteractionController: CelestiaControlViewDelegate {
     }
 
     private func performControlAction(_ action: CelestiaControlAction) {
+        interruptInertia()
         if action == .hide {
             guard isControlViewVisible else { return }
             hideControlView()
@@ -593,6 +659,7 @@ extension CelestiaInteractionController: CelestiaControlViewDelegate {
     }
 
     private func toggleInteractionMode(to action: CelestiaControlAction) {
+        interruptInertia()
         let toastDuration: TimeInterval = 1
         interactionMode = action == .switchToObject ? .object : .camera
         activeControlView.setToggleState(interactionMode == .camera)
@@ -615,7 +682,31 @@ extension CelestiaInteractionController: CelestiaControlViewDelegate {
 #endif
 
 extension CelestiaInteractionController {
-    private class PanGestureRecognizer: UIPanGestureRecognizer {
+    private class TimestampedPanGestureRecognizer: UIPanGestureRecognizer {
+        private(set) var inputTimestamp: TimeInterval = .nan
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesBegan(touches, with: event)
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesMoved(touches, with: event)
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesEnded(touches, with: event)
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesCancelled(touches, with: event)
+        }
+    }
+
+    private class PanGestureRecognizer: TimestampedPanGestureRecognizer {
         var supportedMouseButtons: UIEvent.ButtonMask {
             get { return _supportedMouseButtons }
             set { _supportedMouseButtons = newValue }
@@ -629,17 +720,50 @@ extension CelestiaInteractionController {
         }
     }
 
+    private class PressGestureRecognizer: UILongPressGestureRecognizer {
+        private(set) var inputTimestamp: TimeInterval = .nan
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesBegan(touches, with: event)
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesMoved(touches, with: event)
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesEnded(touches, with: event)
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            inputTimestamp = event.timestamp
+            super.touchesCancelled(touches, with: event)
+        }
+    }
+
+    private func inputTimestamp(for gesture: UIGestureRecognizer) -> TimeInterval {
+        // UIEvent timestamps and systemUptime both use seconds since system startup.
+        // Missing native input must not masquerade as a fresh callback.
+        (gesture as? TimestampedPanGestureRecognizer)?.inputTimestamp ??
+            (gesture as? PressGestureRecognizer)?.inputTimestamp ?? .nan
+    }
+
     private func setUpGestures() {
         let pan1 = PanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         pan1.minimumNumberOfTouches = 1
         pan1.maximumNumberOfTouches = 1
+        pan1.allowedScrollTypesMask = []
         pan1.delegate = self
         // A tap recognizer only reports release. Track the primary press through
         // release so a stationary click and a drag share one down/up pair.
-        let primaryPress = UILongPressGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        let primaryPress = PressGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         primaryPress.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
         primaryPress.minimumPressDuration = 0
         primaryPress.allowableMovement = .greatestFiniteMagnitude
+        primaryPress.delegate = self
         targetInteractionView.addGestureRecognizer(primaryPress)
         pan1.supportedMouseButtons = .secondary
         targetInteractionView.addGestureRecognizer(pan1)
@@ -648,9 +772,9 @@ extension CelestiaInteractionController {
         #endif
 
         #if targetEnvironment(macCatalyst)
-        let pan2 = UIPanGestureRecognizer(target: self, action: #selector(handlePanZoom(_:)))
+        let pan2 = TimestampedPanGestureRecognizer(target: self, action: #selector(handlePanZoom(_:)))
         #else
-        let pan2 = UIPanGestureRecognizer(target: self, action: #selector(handleTwoFingerPan(_:)))
+        let pan2 = TimestampedPanGestureRecognizer(target: self, action: #selector(handleTwoFingerPan(_:)))
         pan2.minimumNumberOfTouches = 2
         pan2.maximumNumberOfTouches = 2
         touchPanGesture = pan2
@@ -716,8 +840,12 @@ extension CelestiaInteractionController {
     }
 
     private func beginTouchTransform() {
+        interruptInertia()
         guard let pan = singleTouchPanGesture, pan.buttonMask.isEmpty,
               pan.state == .began || pan.state == .changed else { return }
+        if currentPanGesture === pan {
+            cancelHeldPan()
+        }
         pan.isEnabled = false
         pan.isEnabled = true
     }
@@ -747,6 +875,16 @@ extension CelestiaInteractionController {
     }
 
     @objc private func handleTwoFingerPan(_ gesture: UIPanGestureRecognizer) {
+        let timestamp = inputTimestamp(for: gesture)
+        if currentTwoFingerPanPoint != nil &&
+            (gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed) {
+            let phase: InteractionPhase = gesture.state == .ended ? .end : .cancel
+            executor.runAsynchronously {
+                $0.interactionUpdate(phase, timestamp: timestamp, inputAge: ProcessInfo.processInfo.systemUptime - timestamp)
+            }
+            currentTwoFingerPanPoint = nil
+            return
+        }
         if gesture.numberOfTouches == 0 {
             currentTwoFingerPanPoint = nil
             handlePanZoom(gesture)
@@ -756,6 +894,9 @@ extension CelestiaInteractionController {
             beginTouchTransform()
         }
         guard gesture.numberOfTouches == 2, isTwoFingerPanAndRotationEnabled else {
+            if currentTwoFingerPanPoint != nil {
+                interruptInertia()
+            }
             currentTwoFingerPanPoint = nil
             return
         }
@@ -764,8 +905,12 @@ extension CelestiaInteractionController {
         switch gesture.state {
         case .began:
             currentTwoFingerPanPoint = location
+            let otherTransformActive = touchPinchGesture?.state == .began || touchPinchGesture?.state == .changed ||
+                rotationGesture.state == .began || rotationGesture.state == .changed
+            let phase: InteractionPhase = !otherTransformActive && !UIAccessibility.isReduceMotionEnabled ? .begin : .cancel
             executor.runAsynchronously {
                 $0.panUpdate(location, offset: .zero, orbit: orbit, begin: true)
+                $0.interactionUpdate(phase, timestamp: timestamp, inputAge: 0)
             }
         case .changed:
             let previous = currentTwoFingerPanPoint
@@ -778,6 +923,7 @@ extension CelestiaInteractionController {
             }
             let offset = CGPoint(x: location.x - previous.x, y: location.y - previous.y)
             executor.runAsynchronously {
+                $0.interactionUpdate(.update, timestamp: timestamp, inputAge: 0)
                 $0.panUpdate(location, offset: offset, orbit: orbit, begin: false)
             }
         default:
@@ -788,6 +934,9 @@ extension CelestiaInteractionController {
 
     @objc private func handlePanZoom(_ pan: UIPanGestureRecognizer) {
         let modifiers = pan.modifierFlags
+        if pan.state == .began {
+            interruptInertia()
+        }
         switch pan.state {
         case .changed:
             let delta = pan.translation(with: renderingTargetGeometry).y / 400
@@ -800,6 +949,7 @@ extension CelestiaInteractionController {
     }
 
     @objc private func handlePan(_ pan: UIGestureRecognizer) {
+        let timestamp = inputTimestamp(for: pan)
         let location = pan.location(with: renderingTargetGeometry)
         let modifiers = pan.modifierFlags
         #if targetEnvironment(macCatalyst)
@@ -818,17 +968,23 @@ extension CelestiaInteractionController {
         case .possible:
             break
         case .began:
+            cancelHeldPan()
             #if targetEnvironment(macCatalyst)
             if infiniteDragging {
                 currentPanStartPoint = MacBridge.currentMouseLocation
             }
             #endif
             currentPanPoint = location
+            currentPanGesture = pan
             currentPanButton = button
             pendingPointerDragOrigin = pan is UILongPressGestureRecognizer ? pan.location(in: pan.view) : nil
-            executor.runAsynchronously { $0.mouseButtonDown(at: location, modifiers: 0, with: button) }
+            let phase: InteractionPhase = UIAccessibility.isReduceMotionEnabled ? .cancel : .begin
+            executor.runAsynchronously {
+                $0.mouseButtonDown(at: location, modifiers: 0, with: button)
+                $0.interactionUpdate(phase, timestamp: timestamp, inputAge: 0)
+            }
         case .changed:
-            guard let current = currentPanPoint, let button = currentPanButton else { return }
+            guard currentPanGesture === pan, let current = currentPanPoint, let button = currentPanButton else { return }
             if let origin = pendingPointerDragOrigin {
                 let point = pan.location(in: pan.view)
                 guard hypot(point.x - origin.x, point.y - origin.y) >= Constants.pointerDragThreshold else { return }
@@ -846,25 +1002,22 @@ extension CelestiaInteractionController {
             #else
             let baseModifier: UInt = pan is UILongPressGestureRecognizer ? 0 : EventModifier.touch.rawValue
             #endif
-            executor.runAsynchronously { $0.mouseMove(by: offset, modifiers: UInt(modifiers.rawValue) | baseModifier, with: button) }
-        case .ended, .cancelled:
-            guard let button = currentPanButton else { return }
-            #if targetEnvironment(macCatalyst)
-            if panCursorHidden {
-                if let startLocation = currentPanStartPoint {
-                    CGWarpMouseCursorPosition(startLocation)
-                }
-                NSCursor.unhide()
-                panCursorHidden = false
+            executor.runAsynchronously {
+                $0.interactionUpdate(.update, timestamp: timestamp, inputAge: 0)
+                $0.mouseMove(by: offset, modifiers: UInt(modifiers.rawValue) | baseModifier, with: button)
             }
-            currentPanStartPoint = nil
-            #endif
-            executor.runAsynchronously { $0.mouseButtonUp(at: location, modifiers: 0, with: button) }
-            currentPanPoint = nil
-            currentPanButton = nil
-            pendingPointerDragOrigin = nil
-        case .failed:
-            break
+        case .ended, .cancelled, .failed:
+            guard currentPanGesture === pan, let button = currentPanButton else { return }
+            let phase: InteractionPhase = pan.state == .ended ? .end : .cancel
+            executor.runAsynchronously {
+                if phase == .cancel {
+                    $0.mouseButtonCancel(at: location, modifiers: 0, with: button)
+                } else {
+                    $0.mouseButtonUp(at: location, modifiers: 0, with: button)
+                    $0.interactionUpdate(.end, timestamp: timestamp, inputAge: ProcessInfo.processInfo.systemUptime - timestamp)
+                }
+            }
+            clearHeldPan()
         @unknown default:
             break
         }
@@ -875,6 +1028,7 @@ extension CelestiaInteractionController {
         case .possible:
             break
         case .began:
+            interruptInertia()
             #if !targetEnvironment(macCatalyst)
             if gesture.numberOfTouches == 2 {
                 beginTouchTransform()
@@ -931,6 +1085,14 @@ extension CelestiaInteractionController {
 }
 
 extension CelestiaInteractionController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if !interruptingTouches.contains(touch) {
+            interruptingTouches.add(touch)
+            interruptInertia()
+        }
+        return true
+    }
+
     #if !targetEnvironment(macCatalyst)
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
         let isTransform = isTouchTransform(gestureRecognizer)
@@ -969,6 +1131,8 @@ extension CelestiaInteractionController: UIContextMenuInteractionDelegate {
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        cancelHeldPan()
+        interruptInertia()
         let location = interaction.location(with: renderingTargetGeometry)
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
@@ -1365,6 +1529,7 @@ private extension CelestiaInteractionController {
             },
             menuButtonHandler: { [weak self] in
                 guard let self else { return }
+                self.interruptInertia()
                 self.delegate?.celestiaInteractionControllerRequestShowActionMenu(self)
             }
         )
@@ -1374,6 +1539,7 @@ private extension CelestiaInteractionController {
 #if !targetEnvironment(macCatalyst)
 extension CelestiaInteractionController {
     func setGyroscopeEnabled(_ enabled: Bool) {
+        interruptInertia()
         if enabled {
             guard motionManager.isDeviceMotionAvailable else { return }
             if !isObservingGyroscopeUpdates {
@@ -1407,6 +1573,7 @@ extension CelestiaInteractionController {
                     let relative = simd_normalize(currentQuat * simd_inverse(previousQuat))
                     self.lastRotationQuaternion = currentQuat
                     self.executor.runAsynchronously { core in
+                        core.interactionUpdate(.cancel, timestamp: 0, inputAge: 0)
                         core.simulation.observerQuaternion = relative * core.simulation.observerQuaternion
                     }
                 }

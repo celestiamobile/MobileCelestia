@@ -12,10 +12,9 @@ import Foundation
 
 public final class FeatureFlagsManager: @unchecked Sendable {
     // Add new flag keys here
-    private static let flagKeys = ["dummy", "systemFonts"]
+    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia"]
 
     private static let storageKey = "FeatureFlagsData"
-    private static let overrideStorageKey = "FeatureFlagOverrides"
     private static let deviceIDKey = "FeatureFlagsDeviceID"
 
     private let requestHandler: RequestHandler
@@ -31,9 +30,6 @@ public final class FeatureFlagsManager: @unchecked Sendable {
     }
 
     public func update(language: String) async {
-        let overrides = await Task.detached(priority: .utility) { self.localOverrides() }.value
-        userDefaults.set(overrides, forKey: Self.overrideStorageKey)
-
         do {
             let result = try await requestHandler.getFeatureFlags(platform: platform, language: language, version: bundle.shortVersion)
 
@@ -72,12 +68,13 @@ public final class FeatureFlagsManager: @unchecked Sendable {
            let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             json = stored
         }
-        for (key, value) in userDefaults.dictionary(forKey: Self.overrideStorageKey) ?? [:] {
+        for (key, value) in localOverrides() {
             json[key] = value
         }
         return FeatureFlags(
             dummy: json["dummy"] as? Bool ?? false,
-            systemFonts: json["systemFonts"] as? Bool ?? false
+            systemFonts: json["systemFonts"] as? Bool ?? false,
+            interactionInertia: json["interactionInertia"] as? Bool ?? false
         )
     }
 

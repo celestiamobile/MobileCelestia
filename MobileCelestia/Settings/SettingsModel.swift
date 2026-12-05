@@ -93,46 +93,61 @@ private let interactionItems = sharedInteractionItems + [
 ]
 #endif
 
-private let advanceSettingExtraItems = [
-    SettingItem(
-        name: CelestiaString("Interaction", comment: "Settings for interaction"),
-        associatedItem: .common(item:
-            AssociatedCommonItem(
-                title: CelestiaString("Interaction", comment: "Settings for interaction"),
-                sections: [
-                    .init(
-                        header: nil,
-                        rows: interactionItems,
-                        footer: CelestiaString("Some configurations will take effect after a restart.", comment: "")
-                    ),
-                ]
-            )
+private func advanceSettingExtraItems(featureFlags: FeatureFlags) -> [SettingItem] {
+    var interactions = interactionItems
+    if featureFlags.interactionInertia {
+        interactions.insert(
+            SettingItem(
+                name: CelestiaString("Interaction Inertia", comment: ""),
+                subtitle: CelestiaString("Continue camera movement after releasing a drag", comment: ""),
+                associatedItem: .checkmark(item:
+                    AssociatedCheckmarkItem(name: CelestiaString("Interaction Inertia", comment: ""), key: "enableInteractionInertia", representation: .switch)
+                )
+            ),
+            at: 3
         )
-    ),
-    SettingItem(
-        name: CelestiaString("Camera", comment: "Settings for camera control"),
-        associatedItem: .common(item:
-            AssociatedCommonItem(
-                title: CelestiaString("Camera", comment: "Settings for camera control"),
-                sections: [
-                    .init(
-                        header: nil,
-                        rows: [
-                            SettingItem(
-                                name: CelestiaString("Align to Surface on Landing", comment: "Option to align camera to surface when landing"),
-                                associatedItem: .checkmark(item:
-                                    AssociatedCheckmarkItem(name: CelestiaString("Align to Surface on Landing", comment: "Option to align camera to surface when landing"), key: "enableAlignCameraToSurfaceOnLand", representation: .switch)
-                                )
-                            ),
-                        ],
-                        footer: nil
-                    ),
-                ]
+    }
+    return [
+        SettingItem(
+            name: CelestiaString("Interaction", comment: "Settings for interaction"),
+            associatedItem: .common(item:
+                AssociatedCommonItem(
+                    title: CelestiaString("Interaction", comment: "Settings for interaction"),
+                    sections: [
+                        .init(
+                            header: nil,
+                            rows: interactions,
+                            footer: CelestiaString("Some configurations will take effect after a restart.", comment: "")
+                        ),
+                    ]
+                )
             )
-        )
-    ),
-    gameControllerItem,
-]
+        ),
+        SettingItem(
+            name: CelestiaString("Camera", comment: "Settings for camera control"),
+            associatedItem: .common(item:
+                AssociatedCommonItem(
+                    title: CelestiaString("Camera", comment: "Settings for camera control"),
+                    sections: [
+                        .init(
+                            header: nil,
+                            rows: [
+                                SettingItem(
+                                    name: CelestiaString("Align to Surface on Landing", comment: "Option to align camera to surface when landing"),
+                                    associatedItem: .checkmark(item:
+                                        AssociatedCheckmarkItem(name: CelestiaString("Align to Surface on Landing", comment: "Option to align camera to surface when landing"), key: "enableAlignCameraToSurfaceOnLand", representation: .switch)
+                                    )
+                                ),
+                            ],
+                            footer: nil
+                        ),
+                    ]
+                )
+            )
+        ),
+        gameControllerItem,
+    ]
+}
 
 @MainActor
 let notificationsSettingSection: SettingSection = SettingSection(
@@ -167,7 +182,7 @@ func mainSetting(featureFlags: FeatureFlags) -> [SettingSection] {
             ]),
             outputRenderSetting(),
         ]),
-        advancedSettings(extraItems: advanceSettingExtraItems),
+        advancedSettings(extraItems: advanceSettingExtraItems(featureFlags: featureFlags)),
     ]
     #if !targetEnvironment(macCatalyst)
     items.append(notificationsSettingSection)

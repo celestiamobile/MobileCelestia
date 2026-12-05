@@ -15,9 +15,18 @@ typedef NS_OPTIONS(NSUInteger, CelestiaEventModifier) {
     CelestiaEventModifierTouch = 0x40,
 } NS_SWIFT_NAME(EventModifier);
 
+typedef NS_ENUM(NSInteger, CelestiaInteractionPhase) {
+    CelestiaInteractionPhaseBegin = 0,
+    CelestiaInteractionPhaseUpdate = 1,
+    CelestiaInteractionPhaseEnd = 2,
+    CelestiaInteractionPhaseCancel = 3,
+} NS_SWIFT_NAME(InteractionPhase);
+
 @interface CelestiaAppCore (Event)
 
 // MARK: Mouse events
+- (void)interactionUpdate:(CelestiaInteractionPhase)phase timestamp:(NSTimeInterval)timestamp inputAge:(NSTimeInterval)inputAge;
+- (void)mouseButtonCancel:(CGPoint)location modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons NS_SWIFT_NAME(mouseButtonCancel(at:modifiers:with:));
 - (void)mouseButtonUp:(CGPoint)location modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons NS_SWIFT_NAME(mouseButtonUp(at:modifiers:with:));
 - (void)mouseButtonDown:(CGPoint)location modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons NS_SWIFT_NAME(mouseButtonDown(at:modifiers:with:));
 - (void)mouseDragged:(CGPoint)location NS_SWIFT_NAME(mouseDragged(to:));

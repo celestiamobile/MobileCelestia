@@ -115,6 +115,14 @@ enum {
 @implementation CelestiaAppCore (AppKit)
 
 // MARK: Mouse events
+- (void)interactionUpdate:(CelestiaInteractionPhase)phase timestamp:(NSTimeInterval)timestamp inputAge:(NSTimeInterval)inputAge {
+    core->interactionUpdate(static_cast<CelestiaCore::InteractionPhase>(phase), timestamp, inputAge);
+}
+
+- (void)mouseButtonCancel:(CGPoint)location modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons {
+    core->mouseButtonCancel(static_cast<float>(location.x), static_cast<float>(location.y), [self toCelestiaModifiers:modifiers buttons:buttons]);
+}
+
 - (void)mouseButtonUp:(CGPoint)location modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons {
     [self appCoreMouseButtonUp:location modifiers:[self toCelestiaModifiers:modifiers buttons:buttons]];
 }
