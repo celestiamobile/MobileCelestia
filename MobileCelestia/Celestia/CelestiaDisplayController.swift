@@ -33,6 +33,7 @@ class CelestiaDisplayController: AsyncGLViewController {
     private nonisolated(unsafe) var lastFrameTimestamp: CFTimeInterval = 0
 
     private nonisolated(unsafe) var isLoaded = false
+    private nonisolated let useSystemFonts: Bool
     private var isInBackground = false
 
     private var isReady: Bool {
@@ -85,6 +86,7 @@ class CelestiaDisplayController: AsyncGLViewController {
         self.core = core
         self.executor = executor
         self.userDefaults = userDefaults
+        self.useSystemFonts = featureFlags.systemFonts
         super.init(msaaEnabled: msaaEnabled, initialFrameRate: frameRate, api: api, multiThreaded: false, executor: executor)
 
         if #available(iOS 17, *) {
@@ -294,7 +296,7 @@ extension CelestiaDisplayController {
             if userDefaults.object(forKey: "sceneMSAA") == nil {
                 userDefaults.set(userDefaults[.msaa] == true, forKey: "sceneMSAA")
             }
-            guard self.core.startRenderer(srgbRendering: userDefaults[.srgbRendering] == true, shadowMapSize: userDefaults[.shadowMapSize] ?? 0, samples: userDefaults.bool(forKey: "sceneMSAA") ? 4 : 1) else {
+            guard self.core.startRenderer(srgbRendering: userDefaults[.srgbRendering] == true, shadowMapSize: userDefaults[.shadowMapSize] ?? 0, samples: userDefaults.bool(forKey: "sceneMSAA") ? 4 : 1, systemFonts: useSystemFonts) else {
                 print("Failed to start renderer.")
                 shouldRetry = delegate?.celestiaDisplayControllerLoadingFailedShouldRetry(self) ?? false
                 continue

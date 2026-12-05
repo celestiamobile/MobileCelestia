@@ -14,6 +14,7 @@
 #import "CelestiaAppCore+Private.h"
 #import "CelestiaAppCore+Setting.h"
 #include "CelestiaScriptHTTP.h"
+#include "CelestiaSystemFonts.h"
 #import "CelestiaAppState+Private.h"
 #import "CelestiaSimulation+Private.h"
 
@@ -197,7 +198,8 @@ private:
     return _initialized;
 }
 
-- (BOOL)startRendererWithSRGBRendering:(BOOL)srgbRendering shadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples {
+- (BOOL)startRendererWithSRGBRendering:(BOOL)srgbRendering shadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples systemFonts:(BOOL)systemFonts {
+    core->setFontProvider(systemFonts ? createCoreTextFontProvider() : nullptr);
     BOOL success = core->initRenderer(celestia::engine::TextureResolution::medres, static_cast<bool>(srgbRendering),
                                      samples > 1 ? static_cast<unsigned int>(samples) : 1u) ? YES : NO;
 

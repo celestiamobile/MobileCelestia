@@ -11,10 +11,13 @@ import Foundation
 
 public struct FeatureFlags: Sendable {
     public let dummy: Bool
+    public let systemFonts: Bool
 
     public init(
-        dummy: Bool = false
+        dummy: Bool = false,
+        systemFonts: Bool = false
     ) {
         self.dummy = dummy
+        self.systemFonts = systemFonts
     }
 }

@@ -796,6 +796,8 @@
         { "path": "<SDK>/System/Library/Frameworks/VideoToolbox.framework", "target-membership": [ "MobileCelestia/frameworks" ] },
         { "path": "<SDK>/usr/lib/libiconv.tbd", "target-membership": [ "MobileCelestia/frameworks" ] },
         { "path": "<SDK>/System/Library/Frameworks/AudioToolbox.framework", "target-membership": [ "MobileCelestia/frameworks" ] },
+        { "path": "<SDK>/System/Library/Frameworks/CoreText.framework", "target-membership": [ "CelestiaCore/frameworks" ] },
+        { "path": "<SDK>/System/Library/Frameworks/CoreGraphics.framework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "<SDK>/System/Library/Frameworks/AVFoundation.framework", "target-membership": [ "MobileCelestia/frameworks" ] },
         { "path": "<SDK>/System/Library/Frameworks/GameController.framework", "target-membership": [ "MobileCelestia/frameworks" ] },
         { "path": "<SDK>/usr/lib/libz.tbd", "target-membership": [ "MobileCelestia/frameworks" ] },
