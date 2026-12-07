@@ -138,6 +138,7 @@ class CelestiaInteractionController: UIViewController {
     private weak var singleTouchPanGesture: UIPanGestureRecognizer?
     private weak var touchPinchGesture: UIPinchGestureRecognizer?
     private weak var touchPanGesture: UIPanGestureRecognizer?
+    private weak var luaTouchGesture: LuaTouchGestureRecognizer?
     private lazy var rotationGesture = UIRotationGestureRecognizer(target: self, action: #selector(handleRotation(_:)))
     private var currentTwoFingerPanPoint: CGPoint?
     private let isTwoFingerPanAndRotationEnabled: Bool
@@ -150,6 +151,7 @@ class CelestiaInteractionController: UIViewController {
     #if targetEnvironment(macCatalyst)
     private var currentPanStartPoint: CGPoint?
     private var panCursorHidden = false
+    private var panStartedInLuaRegion = false
     #endif
     private var currentPinchScale: CGFloat?
 
@@ -336,6 +338,7 @@ class CelestiaInteractionController: UIViewController {
             panCursorHidden = false
         }
         currentPanStartPoint = nil
+        panStartedInLuaRegion = false
         #endif
         currentPanPoint = nil
         currentPanGesture = nil
@@ -744,6 +747,162 @@ extension CelestiaInteractionController {
         }
     }
 
+    #if !targetEnvironment(macCatalyst)
+    private class LuaTouchGestureRecognizer: UIGestureRecognizer {
+        var targetGeometry: (() -> RenderingTargetGeometry)?
+        var shouldClaim: ((CGPoint) -> Bool)?
+        var onTouchDown: ((Int, CGPoint) -> Void)?
+        var onTouchMove: ((Int, CGPoint) -> Void)?
+        var onTouchUp: ((Int, CGPoint, Bool) -> Void)?
+
+        private enum PendingEvent {
+            case down(Int, CGPoint)
+            case move(Int, CGPoint)
+            case up(Int, CGPoint, Bool)
+        }
+
+        private var activeTouches = [ObjectIdentifier: (id: Int, location: CGPoint)]()
+        private var pendingEvents = [PendingEvent]()
+        private var hasBegun = false
+        private var didClaimTouches = false
+        private var nextTouchId = 1
+
+        init() {
+            super.init(target: nil, action: nil)
+            addTarget(self, action: #selector(handleStateChange))
+        }
+
+        var isTrackingLuaTouches: Bool {
+            !activeTouches.isEmpty
+        }
+
+        private func dispatch(_ event: PendingEvent) {
+            switch event {
+            case let .down(id, loc):
+                onTouchDown?(id, loc)
+            case let .move(id, loc):
+                onTouchMove?(id, loc)
+            case let .up(id, loc, cancelled):
+                onTouchUp?(id, loc, cancelled)
+            }
+        }
+
+        private func emit(_ event: PendingEvent) {
+            if hasBegun {
+                dispatch(event)
+            } else {
+                pendingEvents.append(event)
+            }
+        }
+
+        @objc private func handleStateChange() {
+            guard !hasBegun, state == .began || state == .changed || state == .ended else { return }
+            hasBegun = true
+            let events = pendingEvents
+            pendingEvents.removeAll()
+            for event in events {
+                dispatch(event)
+            }
+        }
+
+        private func scaledLocation(of touch: UITouch) -> CGPoint {
+            let viewLoc = touch.location(in: view)
+            guard let geometry = targetGeometry?() else { return viewLoc }
+            let viewSize = view?.frame.size ?? geometry.size
+            guard viewSize.width > 0, viewSize.height > 0 else { return viewLoc }
+            let normalized = CGPoint(x: viewLoc.x / viewSize.width, y: viewLoc.y / viewSize.height)
+            return CGPoint(x: normalized.x * geometry.size.width, y: normalized.y * geometry.size.height).scale(by: geometry.scale)
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesBegan(touches, with: event)
+            let wasEmpty = activeTouches.isEmpty
+            if wasEmpty {
+                let firstTouch = touches.min(by: { $0.timestamp < $1.timestamp })
+                let hitsLua = firstTouch.map { shouldClaim?(scaledLocation(of: $0)) == true } ?? false
+                if !hitsLua {
+                    state = .failed
+                    return
+                }
+            }
+            for touch in touches {
+                let key = ObjectIdentifier(touch)
+                if activeTouches[key] == nil {
+                    let id = nextTouchId
+                    nextTouchId += 1
+                    let loc = scaledLocation(of: touch)
+                    activeTouches[key] = (id, loc)
+                    emit(.down(id, loc))
+                }
+            }
+            didClaimTouches = true
+            if wasEmpty {
+                state = .began
+            } else if state == .began || state == .changed {
+                state = .changed
+            }
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesMoved(touches, with: event)
+            guard !activeTouches.isEmpty else { return }
+            for touch in touches {
+                let key = ObjectIdentifier(touch)
+                if let entry = activeTouches[key] {
+                    let loc = scaledLocation(of: touch)
+                    activeTouches[key] = (entry.id, loc)
+                    emit(.move(entry.id, loc))
+                }
+            }
+            if state == .began || state == .changed {
+                state = .changed
+            }
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesEnded(touches, with: event)
+            finishTouches(touches, cancelled: false)
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            super.touchesCancelled(touches, with: event)
+            finishTouches(touches, cancelled: true)
+        }
+
+        private func finishTouches(_ touches: Set<UITouch>, cancelled: Bool) {
+            for touch in touches {
+                if let entry = activeTouches.removeValue(forKey: ObjectIdentifier(touch)) {
+                    emit(.up(entry.id, scaledLocation(of: touch), cancelled))
+                }
+            }
+            if activeTouches.isEmpty {
+                if state == .began || state == .changed {
+                    state = cancelled ? .cancelled : .ended
+                } else if didClaimTouches {
+                    state = cancelled ? .failed : .ended
+                }
+            }
+        }
+
+        override func reset() {
+            super.reset()
+            if hasBegun && !activeTouches.isEmpty {
+                let remaining = activeTouches.values
+                activeTouches.removeAll()
+                for entry in remaining {
+                    onTouchUp?(entry.id, entry.location, true)
+                }
+            } else {
+                activeTouches.removeAll()
+            }
+            pendingEvents.removeAll()
+            hasBegun = false
+            didClaimTouches = false
+            nextTouchId = 1
+        }
+    }
+    #endif
+
     private func inputTimestamp(for gesture: UIGestureRecognizer) -> TimeInterval {
         // UIEvent timestamps and systemUptime both use seconds since system startup.
         // Missing native input must not masquerade as a fresh callback.
@@ -806,11 +965,39 @@ extension CelestiaInteractionController {
         showControlViewGesture.edges = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
         showControlViewGesture.delegate = self
         targetInteractionView.addGestureRecognizer(showControlViewGesture)
+
+        let luaTouch = LuaTouchGestureRecognizer()
+        luaTouch.allowedTouchTypes = [UITouch.TouchType.direct, .pencil].map { NSNumber(value: $0.rawValue) }
+        luaTouch.delegate = self
+        luaTouch.targetGeometry = { [weak self] in
+            self?.renderingTargetGeometry ?? RenderingTargetGeometry(size: .zero, scale: 1)
+        }
+        luaTouch.shouldClaim = { [weak self] location in
+            self?.core.hasLuaTouchRegion(at: location) ?? false
+        }
+        luaTouch.onTouchDown = { [weak self] id, location in
+            self?.executor.runAsynchronously { _ = $0.touchDown(id: id, at: location) }
+        }
+        luaTouch.onTouchMove = { [weak self] id, location in
+            self?.executor.runAsynchronously { _ = $0.touchMove(id: id, at: location) }
+        }
+        luaTouch.onTouchUp = { [weak self] id, location, cancelled in
+            self?.executor.runAsynchronously { _ = $0.touchUp(id: id, at: location, cancelled: cancelled) }
+        }
+        targetInteractionView.isMultipleTouchEnabled = true
+        targetInteractionView.addGestureRecognizer(luaTouch)
+        luaTouchGesture = luaTouch
+
         pan1.require(toFail: showControlViewGesture)
         pan2.require(toFail: showControlViewGesture)
         pinch.require(toFail: showControlViewGesture)
         rotationGesture.require(toFail: showControlViewGesture)
         tap.require(toFail: showControlViewGesture)
+        luaTouch.require(toFail: showControlViewGesture)
+        pan2.require(toFail: luaTouch)
+        pinch.require(toFail: luaTouch)
+        rotationGesture.require(toFail: luaTouch)
+        tap.require(toFail: luaTouch)
         #endif
 
         #if targetEnvironment(macCatalyst)
@@ -970,7 +1157,8 @@ extension CelestiaInteractionController {
         case .began:
             cancelHeldPan()
             #if targetEnvironment(macCatalyst)
-            if infiniteDragging {
+            panStartedInLuaRegion = (hideCursorDuringDragging || infiniteDragging) && core.hasLuaTouchRegion(at: location)
+            if infiniteDragging, !panStartedInLuaRegion {
                 currentPanStartPoint = MacBridge.currentMouseLocation
             }
             #endif
@@ -994,7 +1182,7 @@ extension CelestiaInteractionController {
             guard offset != .zero else { return }
             currentPanPoint = location
             #if targetEnvironment(macCatalyst)
-            if hideCursorDuringDragging, !panCursorHidden {
+            if hideCursorDuringDragging, !panStartedInLuaRegion, !panCursorHidden {
                 NSCursor.hide()
                 panCursorHidden = true
             }
@@ -1094,7 +1282,18 @@ extension CelestiaInteractionController: UIGestureRecognizerDelegate {
     }
 
     #if !targetEnvironment(macCatalyst)
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        if otherGestureRecognizer === luaTouchGesture && gestureRecognizer === singleTouchPanGesture {
+            return singleTouchPanGesture?.buttonMask.isEmpty == true
+        }
+        return false
+    }
+
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        if (gestureRecognizer === luaTouchGesture && otherGestureRecognizer === singleTouchPanGesture) ||
+            (otherGestureRecognizer === luaTouchGesture && gestureRecognizer === singleTouchPanGesture) {
+            return singleTouchPanGesture?.buttonMask.isEmpty == false
+        }
         let isTransform = isTouchTransform(gestureRecognizer)
         let otherIsTransform = isTouchTransform(otherGestureRecognizer)
         if isTransform && otherIsTransform {
@@ -1131,6 +1330,11 @@ extension CelestiaInteractionController: UIContextMenuInteractionDelegate {
     }
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        #if !targetEnvironment(macCatalyst)
+        if luaTouchGesture?.isTrackingLuaTouches == true {
+            return nil
+        }
+        #endif
         cancelHeldPan()
         interruptInertia()
         let location = interaction.location(with: renderingTargetGeometry)

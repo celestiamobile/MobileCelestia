@@ -8,10 +8,20 @@
 // of the License, or (at your option) any later version.
 
 #import "CelestiaAppCore.h"
+#include <array>
 #include <celestia/celestiacore.h>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+struct LuaTouchRegionCache {
+    std::mutex mutex;
+    std::vector<std::array<float, 4>> regions;
+};
 
 @interface CelestiaAppCore () {
     CelestiaCore *core;
+    std::shared_ptr<LuaTouchRegionCache> luaTouchRegionCache;
 };
 
 @end

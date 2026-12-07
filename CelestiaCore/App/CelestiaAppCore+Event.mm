@@ -143,6 +143,31 @@ enum {
     [self appCoreMouseWheel:motion modifiers:[self toCelestiaModifiers:modifiers buttons:0]];
 }
 
+// MARK: Lua touch events
+- (BOOL)hasLuaTouchRegionAt:(CGPoint)location {
+    std::lock_guard lock(luaTouchRegionCache->mutex);
+    float x = static_cast<float>(location.x);
+    float y = static_cast<float>(location.y);
+    for (const auto& r : luaTouchRegionCache->regions) {
+        if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+- (BOOL)touchDownWithId:(NSInteger)touchId at:(CGPoint)location {
+    return core->touchDown(static_cast<int>(touchId), static_cast<float>(location.x), static_cast<float>(location.y));
+}
+
+- (BOOL)touchMoveWithId:(NSInteger)touchId at:(CGPoint)location {
+    return core->touchMove(static_cast<int>(touchId), static_cast<float>(location.x), static_cast<float>(location.y));
+}
+
+- (BOOL)touchUpWithId:(NSInteger)touchId at:(CGPoint)location cancelled:(BOOL)cancelled {
+    return core->touchUp(static_cast<int>(touchId), static_cast<float>(location.x), static_cast<float>(location.y), cancelled);
+}
+
 // MARK: Private
 - (int)toCelestiaModifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons {
     int cModifiers = 0;

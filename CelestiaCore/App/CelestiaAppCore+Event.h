@@ -33,6 +33,12 @@ typedef NS_ENUM(NSInteger, CelestiaInteractionPhase) {
 - (void)mouseMove:(CGPoint)offset modifiers:(NSUInteger)modifiers buttons:(CelestiaMouseButton)buttons NS_SWIFT_NAME(mouseMove(by:modifiers:with:));
 - (void)mouseWheel:(CGFloat)motion modifiers:(NSUInteger)modifiers NS_SWIFT_NAME(mouseWheel(by:modifiers:));
 
+// MARK: Lua touch events
+- (BOOL)hasLuaTouchRegionAt:(CGPoint)location NS_SWIFT_NAME(hasLuaTouchRegion(at:));
+- (BOOL)touchDownWithId:(NSInteger)touchId at:(CGPoint)location NS_SWIFT_NAME(touchDown(id:at:));
+- (BOOL)touchMoveWithId:(NSInteger)touchId at:(CGPoint)location NS_SWIFT_NAME(touchMove(id:at:));
+- (BOOL)touchUpWithId:(NSInteger)touchId at:(CGPoint)location cancelled:(BOOL)cancelled NS_SWIFT_NAME(touchUp(id:at:cancelled:));
+
 // MARK: Key events
 - (void)keyUp:(nullable NSString *)input modifiers:(NSUInteger)modifiers NS_SWIFT_NAME(keyUp(with:modifiers:));
 - (void)keyDown:(nullable NSString *)input modifiers:(NSUInteger)modifiers NS_SWIFT_NAME(keyDown(with:modifiers:));

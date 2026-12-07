@@ -127,6 +127,12 @@ private:
         _initialized = NO;
         _simulation = nil;
         core = new CelestiaCore;
+        luaTouchRegionCache = std::make_shared<LuaTouchRegionCache>();
+        auto touchRegionCache = luaTouchRegionCache;
+        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<std::array<float, 4>> regions) {
+            std::lock_guard lock(touchRegionCache->mutex);
+            touchRegionCache->regions = std::move(regions);
+        });
         core->setHttpRequestHandler(CelestiaCreateScriptHTTPRequest);
         __weak CelestiaAppCore *weakSelf = self;
         alerter = std::make_unique<AppCoreAlerter>(^(NSString *error) {
@@ -424,6 +430,7 @@ private:
     core->setCursorHandler(nullptr);
     core->setContextMenuHandler(nullptr);
     core->setScriptSystemAccessHandler(std::nullopt);
+    core->setLuaTouchRegionsChangedHandler(nullptr);
     delete core;
 }
 
