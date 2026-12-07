@@ -98,7 +98,7 @@ public extension CelestiaAction {
         case .cancelScript:
             return CelestiaString("Cancel Script", comment: "")
         case .home:
-            return CelestiaString("Home (Sol)", comment: "Home object, sun.")
+            return CelestiaString("Home", comment: "Configured home object")
         case .stop:
             return CelestiaString("Stop", comment: "Interupt the process of finding eclipse/Set traveling speed to 0")
         case .reverseSpeed:

@@ -358,7 +358,7 @@ extension AppDelegate {
         builder.insertChild(getInfoMenu, atStartOfMenu: navigationMenu.identifier)
 
         let selectMenu = createMenuItemGroup(identifierSuffix: "select", actions: [
-            MenuActionContext(title: CelestiaString("Select Sol", comment: ""), action: #selector(selectSol), input: "h"),
+            MenuActionContext(title: CelestiaString("Select Home", comment: "Select the configured home object"), action: #selector(selectSol), input: "h"),
             MenuActionContext(title: CelestiaString("Search…", comment: "Menu item to start searching"), action: #selector(showSearch)),
             MenuActionContext(title: CelestiaString("Go to Object", comment: ""), action: #selector(showGoto)),
         ])

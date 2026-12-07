@@ -215,7 +215,7 @@ extension AppToolbarAction {
         case .help:
             return CelestiaString("Help", comment: "")
         case .home:
-            return CelestiaString("Home (Sol)", comment: "Home object, sun.")
+            return CelestiaString("Home", comment: "Configured home object")
         case .event:
             return CelestiaString("Eclipse Finder", comment: "")
         case .addons:
