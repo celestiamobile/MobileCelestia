@@ -321,9 +321,8 @@ private:
 - (NSArray<CelestiaDestination *> *)destinations {
     NSMutableArray *array = [NSMutableArray array];
     auto destinations = core->getDestinations();
-    int count = destinations ? destinations->size() : 0;
-    for (int i = 0; i < count; ++i)
-        [array addObject:[[CelestiaDestination alloc] initWithDestination:destinations->at(i)]];
+    for (const auto& destination : destinations)
+        [array addObject:[[CelestiaDestination alloc] initWithDestination:&destination]];
     return [array copy];
 }
 
