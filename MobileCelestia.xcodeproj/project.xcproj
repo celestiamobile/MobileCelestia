@@ -258,6 +258,7 @@
             { "path": "hud.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "hud.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "interactioninertia.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "luatouchregion.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "loaddso.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "loaddso.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "loadsso.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
