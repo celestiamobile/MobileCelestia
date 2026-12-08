@@ -16,7 +16,7 @@
 
 struct LuaTouchRegionCache {
     std::mutex mutex;
-    std::vector<std::array<float, 4>> regions;
+    std::vector<CelestiaCore::LuaTouchRegion> regions;
 };
 
 @interface CelestiaAppCore () {

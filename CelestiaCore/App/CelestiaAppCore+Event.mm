@@ -149,7 +149,7 @@ enum {
     float x = static_cast<float>(location.x);
     float y = static_cast<float>(location.y);
     for (const auto& r : luaTouchRegionCache->regions) {
-        if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) {
+        if (r.contains(x, y)) {
             return YES;
         }
     }

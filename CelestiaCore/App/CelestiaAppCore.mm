@@ -129,7 +129,7 @@ private:
         core = new CelestiaCore;
         luaTouchRegionCache = std::make_shared<LuaTouchRegionCache>();
         auto touchRegionCache = luaTouchRegionCache;
-        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<std::array<float, 4>> regions) {
+        core->setLuaTouchRegionsChangedHandler([touchRegionCache](std::vector<CelestiaCore::LuaTouchRegion> regions) {
             std::lock_guard lock(touchRegionCache->mutex);
             touchRegionCache->regions = std::move(regions);
         });
