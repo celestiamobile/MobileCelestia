@@ -79,7 +79,7 @@ private struct ResourceItemView: View {
     let statusButtonHandler: () -> Void
     let actionButtonHandler: () -> Void
     let updateButtonHandler: () -> Void
-    let hookEnabledHandler: (Bool) -> Void
+    let hookEnabledHandler: @MainActor @Sendable (Bool) -> Void
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -109,6 +109,7 @@ private struct ResourceItemView: View {
                         get: { viewModel.hookEnabled },
                         set: hookEnabledHandler
                     ))
+                    .padding(.bottom, GlobalConstants.pageSmallGapVertical)
                 }
 
                 if viewModel.state == .installed, let action = viewModel.action {
@@ -225,6 +226,8 @@ public class ResourceItemViewController: UIViewController {
         let row = UIStackView(arrangedSubviews: [label, hookSwitch])
         row.alignment = .center
         row.spacing = GlobalConstants.pageMediumGapHorizontal
+        row.isLayoutMarginsRelativeArrangement = true
+        row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: GlobalConstants.pageSmallGapVertical, trailing: 0)
         row.isHidden = true
         return row
     }()
