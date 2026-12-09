@@ -62,7 +62,7 @@ class MainViewController: UIViewController {
     private let assetProvider = CelestiaAssetProvider()
     private let stringProvider = CelestiaStringProvider()
 
-    private let resourceManager = ResourceManager(extraAddonDirectory: UserDefaults.extraAddonDirectory, extraScriptDirectory: UserDefaults.extraScriptDirectory, extraHookDirectory: UserDefaults.extraHookDirectory)
+    private let resourceManager: ResourceManager
     private lazy var addonUpdateManager = AddonUpdateManager(requestHandler: requestHandler, resourceManager: resourceManager)
     private let featureFlagsManager: FeatureFlagsManager
     private let featureFlags: FeatureFlags
@@ -97,6 +97,7 @@ class MainViewController: UIViewController {
         self.core = core
         self.executor = executor
         self.userDefaults = userDefaults
+        self.resourceManager = ResourceManager(extraAddonDirectory: UserDefaults.extraAddonDirectory, extraScriptDirectory: UserDefaults.extraScriptDirectory, extraHookDirectory: UserDefaults.extraHookDirectory, userDefaults: userDefaults)
         self.pushManager = pushManager
 
         #if os(visionOS)

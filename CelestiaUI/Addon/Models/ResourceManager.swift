@@ -7,6 +7,7 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+import CelestiaFoundation
 import Foundation
 import ZipUtils
 
@@ -15,6 +16,7 @@ public final class ResourceManager: @unchecked Sendable {
     private let extraAddonDirectory: URL?
     private let extraScriptDirectory: URL?
     private let extraHookDirectory: URL?
+    private let userDefaults: UserDefaults
 
     // Notification names
     static let downloadProgress = Notification.Name("ResourceDownloadManagerDownloadProgress")
@@ -34,10 +36,11 @@ public final class ResourceManager: @unchecked Sendable {
 
     private var observations: [String: NSKeyValueObservation] = [:]
 
-    public init(extraAddonDirectory: URL?, extraScriptDirectory: URL?, extraHookDirectory: URL?) {
+    public init(extraAddonDirectory: URL?, extraScriptDirectory: URL?, extraHookDirectory: URL?, userDefaults: UserDefaults) {
         self.extraAddonDirectory = extraAddonDirectory
         self.extraScriptDirectory = extraScriptDirectory
         self.extraHookDirectory = extraHookDirectory
+        self.userDefaults = userDefaults
     }
 
     func isDownloading(identifier: String) -> Bool {
@@ -145,6 +148,7 @@ public final class ResourceManager: @unchecked Sendable {
 
     public nonisolated func installedLuaHooks() -> [String] {
         installedHookResources()
+            .filter { isHookEnabled(identifier: $0.item.id) }
             .sorted { $0.item.id < $1.item.id }
             .compactMap { hook in
                 let item = hook.item
@@ -154,6 +158,19 @@ public final class ResourceManager: @unchecked Sendable {
                 }
                 return hook.directory.appendingPathComponent(mainScriptName).path
             }
+    }
+
+    nonisolated func isHookEnabled(identifier: String) -> Bool {
+        let hooks: [String: [String: Any]] = userDefaults[.installedHooks] ?? [:]
+        return hooks[identifier]?["enabled"] as? Bool ?? true
+    }
+
+    func setHookEnabled(_ enabled: Bool, identifier: String) {
+        var hooks: [String: [String: Any]] = userDefaults[.installedHooks] ?? [:]
+        var configuration = hooks[identifier] ?? [:]
+        configuration["enabled"] = enabled
+        hooks[identifier] = configuration
+        userDefaults[.installedHooks] = hooks
     }
 
     func uninstall(item: ResourceItem) throws {
@@ -297,6 +314,14 @@ public final class ResourceManager: @unchecked Sendable {
             try await json.write(to: descriptionURL, options: .atomic)
         } catch {
             throw ResourceError.writeFile(contextPath: descriptionURL.path)
+        }
+        try Task.checkCancellation()
+        if item.type == "hook", !hookSearchDirectories.contains(where: {
+            installedHook(at: $0.appendingPathComponent(item.id)) != nil
+        }) {
+            await MainActor.run {
+                self.setHookEnabled(false, identifier: item.id)
+            }
         }
         try Task.checkCancellation()
         do {

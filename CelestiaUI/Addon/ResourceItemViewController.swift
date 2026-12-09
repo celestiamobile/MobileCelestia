@@ -51,6 +51,7 @@ private class ResourceItemViewModel: ObservableObject {
     @Published var action: ResourceItemAction?
     @Published var progress: Float = 0
     @Published var installedAddonChecksum: String?
+    @Published var hookEnabled = true
     let executor: AsyncProviderExecutor
     let resourceManager: ResourceManager
     let requestHandler: RequestHandler
@@ -78,6 +79,7 @@ private struct ResourceItemView: View {
     let statusButtonHandler: () -> Void
     let actionButtonHandler: () -> Void
     let updateButtonHandler: () -> Void
+    let hookEnabledHandler: (Bool) -> Void
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -102,6 +104,13 @@ private struct ResourceItemView: View {
         }
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: GlobalConstants.pageLargeGapVertical) {
+                if viewModel.state == .installed, viewModel.item.type == "hook" {
+                    Toggle(CelestiaString("Enabled", comment: "Whether a hook add-on is enabled"), isOn: Binding(
+                        get: { viewModel.hookEnabled },
+                        set: hookEnabledHandler
+                    ))
+                }
+
                 if viewModel.state == .installed, let action = viewModel.action {
                     Button {
                         actionButtonHandler()
@@ -205,7 +214,21 @@ public class ResourceItemViewController: UIViewController {
         }
     }()
     private lazy var goToButton = ActionButtonHelper.newButton(prominent: true)
-    private lazy var buttonStack = UIStackView(arrangedSubviews: [goToButton, updateButton, statusButtonContainer])
+    private lazy var hookSwitch = UISwitch()
+    private lazy var hookSwitchContainer: UIStackView = {
+        let label = UILabel()
+        label.text = CelestiaString("Enabled", comment: "Whether a hook add-on is enabled")
+        label.font = .preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
+        hookSwitch.accessibilityLabel = label.text
+        let row = UIStackView(arrangedSubviews: [label, hookSwitch])
+        row.alignment = .center
+        row.spacing = GlobalConstants.pageMediumGapHorizontal
+        row.isHidden = true
+        return row
+    }()
+    private lazy var buttonStack = UIStackView(arrangedSubviews: [hookSwitchContainer, goToButton, updateButton, statusButtonContainer])
 
     private var scrollViewTopToViewTopConstrant: NSLayoutConstraint?
     private var scrollViewTopToProgressViewBottomConstrant: NSLayoutConstraint?
@@ -257,6 +280,8 @@ public class ResourceItemViewController: UIViewController {
             }, updateButtonHandler: { [weak self] in
                 guard let self else { return }
                 self.updateButtonClicked()
+            }, hookEnabledHandler: { [weak self] enabled in
+                self?.setHookEnabled(enabled)
             }))
             install(vc)
         } else {
@@ -285,6 +310,7 @@ public class ResourceItemViewController: UIViewController {
     public override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
+        updateUI()
         viewIsVisible = true
         #if targetEnvironment(macCatalyst)
         if view.window?.isKeyWindow == true {
@@ -324,6 +350,15 @@ public class ResourceItemViewController: UIViewController {
 
     @objc private func updateButtonClicked() {
         startDownload(isUpdate: true)
+    }
+
+    private func setHookEnabled(_ enabled: Bool) {
+        viewModel.resourceManager.setHookEnabled(enabled, identifier: viewModel.item.id)
+        updateUI()
+    }
+
+    @objc private func hookSwitchChanged(_ sender: UISwitch) {
+        setHookEnabled(sender.isOn)
     }
 
     private func startDownload(isUpdate: Bool) {
@@ -454,14 +489,16 @@ private extension ResourceItemViewController {
         updateButton.addTarget(self, action: #selector(updateButtonClicked), for: .touchUpInside)
         goToButton.addTarget(self, action: #selector(goToButtonClicked), for: .touchUpInside)
         statusButton.addTarget(self, action: #selector(statusButtonClicked), for: .touchUpInside)
+        hookSwitch.addTarget(self, action: #selector(hookSwitchChanged(_:)), for: .valueChanged)
     }
 
     private func updateUI() {
-        if viewModel.resourceManager.isInstalled(item: viewModel.item) {
-            viewModel.state = .installed
-        }
         if viewModel.resourceManager.isDownloading(identifier: viewModel.item.id) {
             viewModel.state = .downloading
+        } else if viewModel.resourceManager.isInstalled(item: viewModel.item) {
+            viewModel.state = .installed
+        } else {
+            viewModel.state = .none
         }
 
         goToButton.setTitle(viewModel.item.type == "script" ? CelestiaString("Run", comment: "Run a script") : CelestiaString("Go", comment: "Go to an object"), for: .normal)
@@ -500,6 +537,9 @@ private extension ResourceItemViewController {
             }
         }
 
+        viewModel.hookEnabled = viewModel.resourceManager.isHookEnabled(identifier: viewModel.item.id)
+        hookSwitch.isOn = viewModel.hookEnabled
+        hookSwitchContainer.isHidden = viewModel.item.type != "hook" || viewModel.state != .installed
         if viewModel.item.type == "hook" {
             viewModel.action = nil
             goToButton.isHidden = true

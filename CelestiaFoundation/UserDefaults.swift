@@ -17,6 +17,7 @@ public enum UserDefaultsKey: String, Sendable {
     case controlViewRestoreTipRevision
     case lastNewsID
     case recentSearches
+    case installedHooks
 
     case gameControllerRemapA
     case gameControllerRemapB
