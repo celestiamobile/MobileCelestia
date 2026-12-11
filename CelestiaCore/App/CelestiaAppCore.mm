@@ -399,6 +399,10 @@ private:
     core->setPhysicalSize(static_cast<int>(size.width), static_cast<int>(size.height));
 }
 
+- (void)setSceneDepthRequired:(BOOL)required {
+    core->setSceneDepthRequired(required);
+}
+
 - (void)setSafeAreaInsetsWithLeft:(CGFloat)left top:(CGFloat)top right:(CGFloat)right bottom:(CGFloat)bottom {
     core->setSafeAreaInsets(left, top, right, bottom);
 }

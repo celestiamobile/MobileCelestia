@@ -162,6 +162,7 @@ NS_SWIFT_NAME(AppCore)
 + (void)finish;
 - (void)resize:(CGSize)size NS_SWIFT_NAME(resize(to:));
 - (void)setPhysicalSize:(CGSize)size;
+- (void)setSceneDepthRequired:(BOOL)required;
 - (void)setSafeAreaInsetsWithLeft:(CGFloat)left top:(CGFloat)top right:(CGFloat)right bottom:(CGFloat)bottom NS_SWIFT_NAME(setSafeAreaInsets(left:top:right:bottom:));
 - (void)setHudFont:(NSString *)fontPath collectionIndex:(NSInteger)collectionIndex fontSize:(NSInteger)fontSize;
 - (void)setHudTitleFont:(NSString *)fontPath collectionIndex:(NSInteger)collectionIndex fontSize:(NSInteger)fontSize;

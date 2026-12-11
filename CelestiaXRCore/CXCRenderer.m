@@ -302,6 +302,9 @@
         return NO;
     }
 
+    // The compositor needs scene depth even when no depth-tested annotations are visible.
+    [_appCore setSceneDepthRequired:YES];
+
     /* Load values from user defaults and default config */
     [_appCore loadUserDefaults:_userDefaults withAppDefaultsAtPath:_appDefaultsPath];
 
@@ -614,8 +617,8 @@
         GLint width = (GLint)[renderSurface physicalWidth];
         GLint height = (GLint)[renderSurface physicalHeight];
 
-        GLenum attachments[] = { GL_COLOR_ATTACHMENT0, GL_DEPTH_COMPONENT };
-        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        GLenum attachments[] = { GL_COLOR_ATTACHMENT0, GL_DEPTH_ATTACHMENT };
+        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
         glInvalidateFramebuffer(GL_READ_FRAMEBUFFER, 2, attachments);
     }
 }
@@ -729,7 +732,7 @@
             if (glSampleDepthRenderBuffer == 0)
                 glGenRenderbuffers(1, &glSampleDepthRenderBuffer);
             glBindRenderbuffer(GL_RENDERBUFFER, glSampleDepthRenderBuffer);
-            glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH_COMPONENT24, (GLsizei)physicalWidth, (GLsizei)physicalHeight);
+            glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH_COMPONENT32F, (GLsizei)physicalWidth, (GLsizei)physicalHeight);
 
             glBindFramebuffer(GL_FRAMEBUFFER, glSampleFrameBuffer);
 
