@@ -26,12 +26,13 @@ public enum GameControllerAction: Int, CaseIterable, Sendable {
     case yawRight
     case rollLeft
     case rollRight
+    case defaultAction
 
     var isContinuous: Bool {
         switch self {
         case .moveFaster, .moveSlower, .pitchUp, .pitchDown, .yawLeft, .yawRight, .rollLeft, .rollRight:
             return true
-        case .noop, .stopSpeed, .reverseSpeed, .reverseOrientation, .tapCenter, .goTo, .esc:
+        case .noop, .defaultAction, .stopSpeed, .reverseSpeed, .reverseOrientation, .tapCenter, .goTo, .esc:
             return false
         }
     }
@@ -40,6 +41,8 @@ public enum GameControllerAction: Int, CaseIterable, Sendable {
         switch self {
         case .noop:
             return CelestiaString("None", comment: "Empty HUD display")
+        case .defaultAction:
+            return CelestiaString("Default", comment: "")
         case .moveFaster:
             return CelestiaString("Travel Faster", comment: "Game controller action")
         case .moveSlower:

@@ -274,6 +274,13 @@ extension SettingCommonViewController {
                 let transformed = newValue * (maxValue - minValue) + minValue
                 self.userDefaults[item.key] = transformed
             }
+        case .prefReset:
+            var cellConfiguration = UIListContentConfiguration.celestiaCell()
+            cellConfiguration.text = row.name
+            cellConfiguration.secondaryText = row.subtitle
+            cellConfiguration.textProperties.color = cell.tintColor
+            configuration = cellConfiguration
+            selectable = true
         case .common, .other:
             fatalError("SettingCommonViewController cannot handle this type of item")
         }
@@ -314,6 +321,22 @@ extension SettingCommonViewController {
                     item.block($0)
                 }
             }
+        case .prefReset:
+            for section in item.sections {
+                for sectionRow in section.rows {
+                    switch sectionRow.associatedItem {
+                    case .prefSwitch(let pref):
+                        userDefaults.removeObject(forKey: pref.key.rawValue)
+                    case .prefSelection(let pref):
+                        userDefaults.removeObject(forKey: pref.key.rawValue)
+                    case .prefSlider(let pref):
+                        userDefaults.removeObject(forKey: pref.key.rawValue)
+                    default:
+                        break
+                    }
+                }
+            }
+            refreshVisibleRows()
         case .prefSelection:
             break
         case .selection:

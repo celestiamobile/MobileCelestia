@@ -38,6 +38,7 @@ public enum AssociatedItem: Sendable {
     case prefSelection(item: AssociatedPreferenceSelectionItem)
     case prefSwitch(item: AssociatedPreferenceSwitchItem)
     case prefSlider(item: AssociatedPreferenceSliderItem)
+    case prefReset
     case custom(item: AssociatedCustomItem)
     case action(item: AssociatedActionItem)
 }
@@ -1317,9 +1318,15 @@ public func celestiaPlusSettings() -> SettingSection {
 }
 #endif
 
-private let gamepadActions = GameControllerAction.allCases.map { action in
-    SettingPreferenceSelectionItem.Option(name: action.name, value: action.rawValue)
-}
+private let gamepadActions = GameControllerAction.allCases
+    .filter { $0 != .defaultAction }
+    .map { action in
+        SettingPreferenceSelectionItem.Option(name: action.name, value: action.rawValue)
+    }
+
+private let gamepadActionsWithDefault = [
+    SettingPreferenceSelectionItem.Option(name: GameControllerAction.defaultAction.name, value: GameControllerAction.defaultAction.rawValue)
+] + gamepadActions
 
 public let gameControllerItem = SettingItem(
     name: CelestiaString("Game Controller", comment: "Settings for game controller"),
@@ -1337,7 +1344,7 @@ public let gameControllerItem = SettingItem(
                     SettingItem(
                         name: CelestiaString("B / Circle", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
-                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapB, options: gamepadActions, defaultOption: GameControllerAction.noop.rawValue)
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapB, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
                         )
                     ),
                     SettingItem(
@@ -1349,13 +1356,13 @@ public let gameControllerItem = SettingItem(
                     SettingItem(
                         name: CelestiaString("Y / Triangle", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
-                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapY, options: gamepadActions, defaultOption: GameControllerAction.noop.rawValue)
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapY, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
                         )
                     ),
                     SettingItem(
                         name: CelestiaString("LB / L1", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
-                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapLB, options: gamepadActions, defaultOption: GameControllerAction.noop.rawValue)
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapLB, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
                         )
                     ),
                     SettingItem(
@@ -1367,7 +1374,7 @@ public let gameControllerItem = SettingItem(
                     SettingItem(
                         name: CelestiaString("RB / R1", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
-                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapRB, options: gamepadActions, defaultOption: GameControllerAction.noop.rawValue)
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapRB, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
                         )
                     ),
                     SettingItem(
@@ -1425,6 +1432,12 @@ public let gameControllerItem = SettingItem(
                         associatedItem: .prefSwitch(item:
                             AssociatedPreferenceSwitchItem(key: .gameControllerInvertY, defaultOn: false)
                         )
+                    ),
+                ], footer: nil),
+                .init(header: nil, rows: [
+                    SettingItem(
+                        name: CelestiaString("Reset to Default", comment: "Reset celestia.cfg, data directory location"),
+                        associatedItem: .prefReset
                     ),
                 ], footer: nil),
             ]

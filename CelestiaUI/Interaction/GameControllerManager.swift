@@ -7,6 +7,7 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+import CelestiaCore
 import Foundation
 import GameController
 import UIKit
@@ -87,8 +88,8 @@ public class GameControllerManager: @unchecked Sendable {
     }
 
     @MainActor private func resetInput() {
-        for action in Set(activeButtons.values) {
-            sendButtonAction(action, pressed: false, performReleaseAction: false)
+        for (button, action) in activeButtons {
+            sendButtonAction(action, button: button, pressed: false, performReleaseAction: false)
         }
         activeButtons.removeAll()
         for thumbstick in activeThumbsticks {
@@ -97,11 +98,28 @@ public class GameControllerManager: @unchecked Sendable {
         activeThumbsticks.removeAll()
     }
 
-    private func sendButtonAction(_ action: GameControllerAction, pressed: Bool, performReleaseAction: Bool = true) {
+    private func sendButtonAction(_ action: GameControllerAction, button: GameControllerButton, pressed: Bool, performReleaseAction: Bool = true) {
         executor.runAsynchronously { core in
             switch action {
             case .noop:
                 break
+            case .defaultAction:
+                let joyButton: JoystickButton?
+                switch button {
+                case .B:
+                    joyButton = .button3
+                case .Y:
+                    joyButton = .button4
+                case .LB:
+                    joyButton = .button5
+                case .RB:
+                    joyButton = .button6
+                default:
+                    joyButton = nil
+                }
+                if let joyButton {
+                    pressed ? core.joystickButtonDown(joyButton) : core.joystickButtonUp(joyButton)
+                }
             case .moveFaster:
                 pressed ? core.joystickButtonDown(.button2) : core.joystickButtonUp(.button2)
             case .moveSlower:
@@ -209,7 +227,7 @@ public class GameControllerManager: @unchecked Sendable {
                     action = acceptedAction
                     guard !action.isContinuous || !self.activeButtons.values.contains(action) else { return }
                 }
-                self.sendButtonAction(action, pressed: pressed)
+                self.sendButtonAction(action, button: button, pressed: pressed)
             }
         }
         let thumbstickChangedHandler = { [weak self, weak controller] (thumbstick: GameControllerThumbstick, xValue: Float, yValue: Float) in
@@ -254,13 +272,13 @@ public class GameControllerManager: @unchecked Sendable {
             buttonStateChangedHandler(.A, .moveSlower, pressed)
         }
         buttonB?.valueChangedHandler = { _, _, pressed in
-            buttonStateChangedHandler(.B, .noop, pressed)
+            buttonStateChangedHandler(.B, .defaultAction, pressed)
         }
         buttonX?.valueChangedHandler = { _, _, pressed in
             buttonStateChangedHandler(.X, .moveFaster, pressed)
         }
         buttonY?.valueChangedHandler = { _, _, pressed in
-            buttonStateChangedHandler(.Y, .noop, pressed)
+            buttonStateChangedHandler(.Y, .defaultAction, pressed)
         }
         leftTrigger?.valueChangedHandler = { _, _, pressed in
             buttonStateChangedHandler(.LT, .rollLeft, pressed)
@@ -269,10 +287,10 @@ public class GameControllerManager: @unchecked Sendable {
             buttonStateChangedHandler(.RT, .rollRight, pressed)
         }
         leftBumper?.valueChangedHandler = { _, _, pressed in
-            buttonStateChangedHandler(.LB, .noop, pressed)
+            buttonStateChangedHandler(.LB, .defaultAction, pressed)
         }
         rightBumper?.valueChangedHandler = { _, _, pressed in
-            buttonStateChangedHandler(.RB, .noop, pressed)
+            buttonStateChangedHandler(.RB, .defaultAction, pressed)
         }
         dpadLeft?.valueChangedHandler = { _, _, pressed in
             buttonStateChangedHandler(.dpadLeft, .rollLeft, pressed)
