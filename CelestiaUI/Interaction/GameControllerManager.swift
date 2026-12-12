@@ -131,9 +131,9 @@ public class GameControllerManager: @unchecked Sendable {
             case .yawRight:
                 pressed ? core.keyDown(30) : core.keyUp(30)
             case .rollLeft:
-                pressed ? core.keyDown(31) : core.keyUp(31)
+                pressed ? core.joystickButtonDown(.button7) : core.joystickButtonUp(.button7)
             case .rollRight:
-                pressed ? core.keyDown(33) : core.keyUp(33)
+                pressed ? core.joystickButtonDown(.button8) : core.joystickButtonUp(.button8)
             }
         }
     }
