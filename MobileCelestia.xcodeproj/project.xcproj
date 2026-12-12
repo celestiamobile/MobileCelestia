@@ -170,8 +170,6 @@
               "kind": "group",
               "path": "lua",
               "children": [
-                { "path": "celx_model.h", "target-membership": [ "CelestiaCore/headers" ] },
-                { "path": "celx_model.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "celx_rotation.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "celx_object.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "celx_misc.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },

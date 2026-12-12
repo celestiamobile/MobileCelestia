@@ -302,6 +302,8 @@ try
         NSURL *url = text ? [NSURL URLWithString:text] : nil;
         if (!url || !allowedURL(url)) return nullptr;
         NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+        NSTimeInterval timeoutSeconds = std::chrono::duration<double>(options.timeout).count();
+        request.timeoutInterval = timeoutSeconds;
         [request setValue:@"identity" forHTTPHeaderField:@"Accept-Encoding"];
         NSString *method = @(options.method.c_str());
         request.HTTPMethod = method;
@@ -328,7 +330,8 @@ try
         config.HTTPCookieStorage = nil;
         config.HTTPShouldSetCookies = NO;
         config.URLCredentialStorage = nil;
-        config.timeoutIntervalForResource = std::chrono::duration<double>(options.timeout).count();
+        config.timeoutIntervalForRequest = timeoutSeconds;
+        config.timeoutIntervalForResource = timeoutSeconds;
         CelestiaScriptHTTPDelegate *delegate = [CelestiaScriptHTTPDelegate new];
         delegate->expires = std::chrono::steady_clock::now() + options.timeout;
         delegate->saveTo = options.saveTo;
