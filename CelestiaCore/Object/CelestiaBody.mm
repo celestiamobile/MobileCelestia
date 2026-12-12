@@ -116,8 +116,4 @@
     return [NSString stringWithUTF8String:[self body]->getPath([starCatalog database]).c_str()];
 }
 
-- (BOOL)canBeUsedAsCockpit {
-    return GetBodyFeaturesManager()->canBeUsedAsCockpit([self body]);
-}
-
 @end

@@ -50,7 +50,6 @@ final public class InfoViewController: UICollectionViewController {
         case description
         case link
         case button(ObjectAction)
-        case cockpit
     }
 
     public struct Configuration {
@@ -98,7 +97,6 @@ final public class InfoViewController: UICollectionViewController {
     }
 
     private var infoContext: InfoContextObject?
-    private var cockpitStatus: Bool?
 
     private lazy var emptyLoadingView = EmptyLoadingView()
 
@@ -118,19 +116,6 @@ final public class InfoViewController: UICollectionViewController {
             case .link:
                 let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "LinkPreview", for: indexPath) as! LinkPreviewCell
                 cell.setMetaData(self.linkMetaData)
-                return cell
-            case .cockpit:
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Switch", for: indexPath) as! BodySwitchCell
-                cell.title = CelestiaString("Use as Cockpit", comment: "Option to use a spacecraft as cockpit")
-                let cockpit = self.info
-                cell.enabled  = self.cockpitStatus == true
-                cell.toggleBlock = { [weak self] isEnabled in
-                    guard let self else { return }
-                    self.cockpitStatus = isEnabled
-                    Task { @CelestiaActor in
-                        CelestiaActor.appCore.simulation.activeObserver.cockpit = isEnabled ? cockpit : Selection()
-                    }
-                }
                 return cell
             case let .button(action):
                 let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Action", for: indexPath) as! BodyActionCell
@@ -226,7 +211,7 @@ final public class InfoViewController: UICollectionViewController {
     }
 
     @CelestiaActor
-    private func getContext(_ selection: Selection) -> (InfoContextObject, Bool?) {
+    private func getContext(_ selection: Selection) -> InfoContextObject {
         var actions = ObjectAction.allCases
         let objectPath: String?
         let object = selection.object
@@ -260,21 +245,17 @@ final public class InfoViewController: UICollectionViewController {
         actions.append(.subsystem)
         actions.append(.mark)
 
-        return (
-            InfoContextObject(
-                bodyInfo: bodyInfo,
-                actions: actions,
-                url: contextURL,
-                alternativeSurfaceNames: contextAlternateSurfaceNames,
-                objectPath: objectPath
-            ),
-            selection.body?.canBeUsedAsCockpit == true ? core.simulation.activeObserver.cockpit == selection : nil
+        return InfoContextObject(
+            bodyInfo: bodyInfo,
+            actions: actions,
+            url: contextURL,
+            alternativeSurfaceNames: contextAlternateSurfaceNames,
+            objectPath: objectPath
         )
     }
 
     private func reload(fetchLinkData: Bool = true) async {
-        let (newInfoContext, newCockpitStatus) = await getContext(info)
-        cockpitStatus = newCockpitStatus
+        let newInfoContext = await getContext(info)
         infoContext = newInfoContext
 
         reloadCollectionView()
@@ -296,9 +277,6 @@ final public class InfoViewController: UICollectionViewController {
         if let infoContext {
             snapshot.appendSections([.content, .buttons])
             snapshot.appendItems([.description], toSection: .content)
-            if cockpitStatus != nil {
-                snapshot.appendItems([.cockpit], toSection: .content)
-            }
             if linkMetaData != nil {
                 snapshot.appendItems([.link], toSection: .content)
             }
@@ -345,7 +323,6 @@ private extension InfoViewController {
         collectionView.register(BodyDescriptionCell.self, forCellWithReuseIdentifier: "Description")
         collectionView.register(BodyActionCell.self, forCellWithReuseIdentifier: "Action")
         collectionView.register(LinkPreviewCell.self, forCellWithReuseIdentifier: "LinkPreview")
-        collectionView.register(BodySwitchCell.self, forCellWithReuseIdentifier: "Switch")
         collectionView.dataSource = dataSource
     }
 }

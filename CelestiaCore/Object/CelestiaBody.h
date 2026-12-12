@@ -53,8 +53,6 @@ NS_SWIFT_NAME(Body)
 
 @property (nonatomic, readonly) CelestiaTimeline *timeline;
 
-@property (nonatomic, readonly) BOOL canBeUsedAsCockpit;
-
 - (CelestiaOrbit *)orbitAtTime:(NSDate *)time NS_SWIFT_NAME(orbit(at:));
 - (CelestiaRotationModel *)rotationAtTime:(NSDate *)time NS_SWIFT_NAME(rotation(at:));
 - (NSString *)pathWithCatalog:(CelestiaStarCatalog *)starCatalog NS_SWIFT_NAME(path(with:));
