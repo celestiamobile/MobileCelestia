@@ -776,7 +776,7 @@
         { "path": "<PRODUCTS>/MobileCelestiaTests.xctest", "id": "979D2F9023FEB1A8005D2592", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/CelestiaMacBridge.bundle", "id": "EAC84354252C816500691943", "type": "wrapper.cfbundle", "index": false, "target-membership": [ { "build-phase": "MobileCelestia/copy/Embed PlugIns", "platforms": [ "maccatalyst" ], "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/CelestiaHelper.framework", "id": "EA1823EA27C08D3D00E0F5E4", "type": "wrapper.framework", "index": false, "target-membership": [ { "build-phase": "MobileCelestia/frameworks", "platforms": [ "maccatalyst" ] } ] },
-        { "path": "<PRODUCTS>/CelestiaUI.framework", "id": "EA50E75E2A505627005E7D7A", "type": "wrapper.framework", "index": false, "target-membership": [ "MobileCelestia/frameworks" ] },
+        { "path": "<PRODUCTS>/CelestiaUI.framework", "id": "EA50E75E2A505627005E7D7A", "type": "wrapper.framework", "index": false, "target-membership": [ "MobileCelestia/frameworks", "MobileCelestiaTests/frameworks" ] },
         {
           "path": "<PRODUCTS>/CelestiaFoundation.framework",
           "id": "EA4E2D752A56B4570046D62E",
@@ -948,6 +948,7 @@
       "test-host-target": "MobileCelestia",
       "dependencies": [
         "MobileCelestia",
+        "CelestiaUI",
       ],
       "build-phases": [
         "compile-sources",

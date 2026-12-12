@@ -302,7 +302,6 @@ public final class ResourceManager: @unchecked Sendable {
     }
 
     private nonisolated func install(item: ResourceItem, zipFileURL: URL, destinationURL: URL) async throws {
-        let fm = FileManager.default
         let stagingURL = destinationURL.deletingLastPathComponent().appendingPathComponent(".\(item.id).\(UUID().uuidString).staging")
         defer { Self.removeTemporaryItem(at: stagingURL) }
 
@@ -324,6 +323,15 @@ public final class ResourceManager: @unchecked Sendable {
             }
         }
         try Task.checkCancellation()
+        try Self.commitInstallation(item: item, stagingURL: stagingURL, destinationURL: destinationURL)
+    }
+
+    nonisolated static func commitInstallation(item: ResourceItem, stagingURL: URL, destinationURL: URL) throws {
+        let fm = FileManager.default
+        if item.type == "script" || item.type == "hook" {
+            try preservePaths(item.preservedPaths ?? [], from: destinationURL, to: stagingURL)
+        }
+        try Task.checkCancellation()
         do {
             if fm.fileExists(atPath: destinationURL.path) {
                 _ = try fm.replaceItemAt(destinationURL, withItemAt: stagingURL, options: .usingNewMetadataOnly)
@@ -332,6 +340,74 @@ public final class ResourceManager: @unchecked Sendable {
             }
         } catch {
             throw ResourceError.writeFile(contextPath: destinationURL.path)
+        }
+    }
+
+    private nonisolated static func preservePaths(_ paths: [String], from installedURL: URL, to stagingURL: URL) throws {
+        let fm = FileManager.default
+        var selected: [String] = []
+        for path in Set(paths).sorted(by: { $0.components(separatedBy: "/").count < $1.components(separatedBy: "/").count }) {
+            let components = path.components(separatedBy: "/")
+            guard !path.isEmpty, !path.contains("\\"), !path.contains(":"),
+                  path.rangeOfCharacter(from: .controlCharacters) == nil,
+                  components.allSatisfy({ !$0.isEmpty && !$0.hasSuffix(".") && !$0.hasSuffix(" ") }) else {
+                throw ResourceError.writeFile(contextPath: path)
+            }
+            if !selected.contains(where: { path.hasPrefix($0 + "/") }) {
+                selected.append(path)
+            }
+        }
+
+        func copy(source: URL, target: URL) throws {
+            try Task.checkCancellation()
+            guard !fm.fileExists(atPath: target.path) else {
+                throw ResourceError.writeFile(contextPath: target.path)
+            }
+            let values = try source.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey])
+            if values.isDirectory == true {
+                try fm.createDirectory(at: target, withIntermediateDirectories: false)
+                for child in try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
+                    try copy(source: child, target: target.appendingPathComponent(child.lastPathComponent))
+                }
+            } else if values.isRegularFile == true {
+                try fm.copyItem(at: source, to: target)
+            } else {
+                throw ResourceError.writeFile(contextPath: source.path)
+            }
+        }
+
+        func identity(of url: URL) throws -> [NSNumber] {
+            let attributes = try fm.attributesOfItem(atPath: url.path)
+            guard let device = attributes[.systemNumber] as? NSNumber,
+                  let inode = attributes[.systemFileNumber] as? NSNumber else {
+                throw ResourceError.writeFile(contextPath: url.path)
+            }
+            return [device, inode]
+        }
+
+        var copiedPaths: [(source: URL, target: [NSNumber])] = []
+        preserved: for path in selected {
+            let source = installedURL.appendingPathComponent(path)
+            guard fm.fileExists(atPath: source.path) else { continue }
+            let target = stagingURL.appendingPathComponent(path)
+            if fm.fileExists(atPath: target.path), !copiedPaths.isEmpty {
+                var sourceAncestor = source
+                var targetAncestor = target
+                for _ in path.components(separatedBy: "/") {
+                    let targetIdentity = try identity(of: targetAncestor)
+                    if let copied = copiedPaths.first(where: { $0.target == targetIdentity }) {
+                        guard try identity(of: sourceAncestor) == identity(of: copied.source) else {
+                            throw ResourceError.writeFile(contextPath: target.path)
+                        }
+                        continue preserved
+                    }
+                    sourceAncestor.deleteLastPathComponent()
+                    targetAncestor.deleteLastPathComponent()
+                }
+            }
+            try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try copy(source: source, target: target)
+            copiedPaths.append((source, try identity(of: target)))
         }
     }
 

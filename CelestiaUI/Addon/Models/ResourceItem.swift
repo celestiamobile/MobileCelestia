@@ -21,6 +21,7 @@ public struct ResourceItem: Codable, Hashable, Sendable {
     let mainScriptName: String?
     let minVersion: Int?
     let maxVersion: Int?
+    let preservedPaths: [String]?
 
     func supports(apiVersion: Int) -> Bool {
         (minVersion.map { apiVersion >= $0 } ?? true) && (maxVersion.map { apiVersion <= $0 } ?? true)

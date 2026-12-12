@@ -8,9 +8,112 @@
 // of the License, or (at your option) any later version.
 
 import XCTest
-@testable import CelestiaMobile
+@testable import CelestiaUI
 
 class CelestiaMobileTests: XCTestCase {
+
+    @MainActor
+    func testUpdatesPreserveGeneratedPathsButUninstallRemovesThem() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { XCTAssertNoThrow(try fm.removeItem(at: root)) }
+        for type in ["script", "hook"] {
+            let installed = root.appendingPathComponent(type)
+            let staging = root.appendingPathComponent("\(type)-staging")
+            try fm.createDirectory(at: installed.appendingPathComponent("generated"), withIntermediateDirectories: true)
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+            try Data("settings".utf8).write(to: installed.appendingPathComponent("settings.json"))
+            try Data("cache".utf8).write(to: installed.appendingPathComponent("generated/cache"))
+            try Data("old".utf8).write(to: installed.appendingPathComponent("obsolete.lua"))
+            try Data("new".utf8).write(to: staging.appendingPathComponent("main.lua"))
+            let metadata = Data("""
+                {"id":"\(type)","name":"Script","description":"","type":"\(type)","item":"https://example.com/addon.zip","preservedPaths":["generated/cache","settings.json","generated","missing"]}
+                """.utf8)
+            let item = try JSONDecoder().decode(ResourceItem.self, from: metadata)
+            try JSONEncoder().encode(item).write(to: staging.appendingPathComponent("description.json"))
+
+            try ResourceManager.commitInstallation(item: item, stagingURL: staging, destinationURL: installed)
+
+            XCTAssertEqual(try String(contentsOf: installed.appendingPathComponent("settings.json"), encoding: .utf8), "settings")
+            XCTAssertEqual(try String(contentsOf: installed.appendingPathComponent("generated/cache"), encoding: .utf8), "cache")
+            XCTAssertEqual(try String(contentsOf: installed.appendingPathComponent("main.lua"), encoding: .utf8), "new")
+            XCTAssertFalse(fm.fileExists(atPath: installed.appendingPathComponent("obsolete.lua").path))
+            XCTAssertFalse(fm.fileExists(atPath: installed.appendingPathComponent("missing").path))
+            let manager = ResourceManager(extraAddonDirectory: nil, extraScriptDirectory: root, extraHookDirectory: root, userDefaults: .standard)
+            try manager.uninstall(item: item)
+            XCTAssertFalse(fm.fileExists(atPath: installed.path))
+        }
+    }
+
+    func testInvalidOrConflictingPreservedPathsLeaveInstalledDataUntouched() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let installed = root.appendingPathComponent("installed")
+        let staging = root.appendingPathComponent("staging")
+        try fm.createDirectory(at: installed, withIntermediateDirectories: true)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { XCTAssertNoThrow(try fm.removeItem(at: root)) }
+        try Data("user".utf8).write(to: installed.appendingPathComponent("settings.json"))
+        try Data("packaged".utf8).write(to: staging.appendingPathComponent("settings.json"))
+        for path in ["", ".", "..", "../outside", "/absolute", "generated/../cache", "generated//cache",
+                     "generated/", "generated\\cache", "C:/file", "generated./cache", "generated /cache", "settings.json"] {
+            let paths = try JSONSerialization.data(withJSONObject: [path])
+            let metadata = Data("""
+                {"id":"installed","name":"Script","description":"","type":"script","item":"https://example.com/addon.zip","preservedPaths":\(String(decoding: paths, as: UTF8.self))}
+                """.utf8)
+            let item = try JSONDecoder().decode(ResourceItem.self, from: metadata)
+            XCTAssertThrowsError(try ResourceManager.commitInstallation(item: item, stagingURL: staging, destinationURL: installed))
+            XCTAssertEqual(try String(contentsOf: installed.appendingPathComponent("settings.json"), encoding: .utf8), "user")
+            XCTAssertEqual(try String(contentsOf: staging.appendingPathComponent("settings.json"), encoding: .utf8), "packaged")
+        }
+    }
+
+    func testOmittedPreservedPathsStillRemoveOldFilesDuringUpdates() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let installed = root.appendingPathComponent("installed")
+        let staging = root.appendingPathComponent("staging")
+        try fm.createDirectory(at: installed, withIntermediateDirectories: true)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { XCTAssertNoThrow(try fm.removeItem(at: root)) }
+        try Data("old".utf8).write(to: installed.appendingPathComponent("settings.json"))
+        try Data("new".utf8).write(to: staging.appendingPathComponent("main.lua"))
+        let item = try JSONDecoder().decode(ResourceItem.self, from: Data("""
+            {"id":"installed","name":"Script","description":"","type":"script","item":"https://example.com/addon.zip"}
+            """.utf8))
+        try ResourceManager.commitInstallation(item: item, stagingURL: staging, destinationURL: installed)
+        XCTAssertFalse(fm.fileExists(atPath: installed.appendingPathComponent("settings.json").path))
+        XCTAssertTrue(fm.fileExists(atPath: installed.appendingPathComponent("main.lua").path))
+    }
+
+    func testPreservesCaseAliasesWithoutDroppingDistinctCaseSensitivePaths() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let installed = root.appendingPathComponent("installed")
+        let staging = root.appendingPathComponent("staging")
+        for directory in [installed.appendingPathComponent("Generated"), installed.appendingPathComponent("generated"), staging] {
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+        defer { XCTAssertNoThrow(try fm.removeItem(at: root)) }
+        for (path, contents) in [
+            ("Settings.json", "upper"), ("settings.json", "lower"),
+            ("Generated/cache", "upper cache"), ("generated/cache", "lower cache"),
+        ] {
+            try Data(contents.utf8).write(to: installed.appendingPathComponent(path))
+        }
+        let paths = ["Settings.json", "settings.json", "Generated/cache", "generated/cache"]
+        let expected = try paths.map { try String(contentsOf: installed.appendingPathComponent($0), encoding: .utf8) }
+        let item = try JSONDecoder().decode(ResourceItem.self, from: Data("""
+            {"id":"installed","name":"Script","description":"","type":"script","item":"https://example.com/addon.zip","preservedPaths":["Generated","generated/cache","Settings.json","settings.json"]}
+            """.utf8))
+
+        try ResourceManager.commitInstallation(item: item, stagingURL: staging, destinationURL: installed)
+
+        for (index, path) in paths.enumerated() {
+            XCTAssertEqual(try String(contentsOf: installed.appendingPathComponent(path), encoding: .utf8), expected[index])
+        }
+    }
 
     override func setUp() {
         // Put setup code here. This method is called before the invocation of each test method in the class.
