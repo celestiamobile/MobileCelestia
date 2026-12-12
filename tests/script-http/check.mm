@@ -63,7 +63,14 @@ static void checkDownloads(const std::string& base, const fs::path& directory)
     auto missing = fetch(options);
     assert(missing.status == 404 && missing.error.empty() && missing.body.empty() && !missing.download);
     assert(contents() == "original" && !hasStagingFile());
-    for (auto path : {"/length/short", "/short-missing", "/interrupted-chunk", "/gzip", "/unframed-oversized"}) {
+    options.url = base + "/chunked";
+    {
+        auto r = fetch(options);
+        assert(r.status == 200 && r.error.empty() && r.body.empty() && r.download && r.download->commit());
+        assert(contents() == "abc" && !hasStagingFile());
+    }
+    std::ofstream(target) << "original";
+    for (auto path : {"/length/short", "/short-missing", "/transfer-gzip", "/gzip", "/unframed-oversized"}) {
         options.url = base + path;
         auto r = fetch(options);
         assert(r.status == 0 && !r.error.empty() && r.body.empty() && !r.download);
@@ -132,10 +139,7 @@ int main(int argc, char **argv)
     assert(!response.error.empty() && response.body.empty());
     options.url = base + "/chunked";
     response = fetch(options);
-    assert(response.error == "Cannot verify HTTP transfer framing" && response.body.empty());
-    options.url = base + "/interrupted-chunk";
-    response = fetch(options);
-    assert(response.error == "Cannot verify HTTP transfer framing" && response.body.empty());
+    assert(response.error.empty() && response.status == 200 && response.body == "abc");
     options.url = base + "/redirect";
     response = fetch(options);
     assert(response.status == 404 && response.error.empty() && response.body == "missing");

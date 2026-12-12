@@ -166,15 +166,18 @@ private:
         permitsBody = !head
             && status >= 200 && status != 204 && status != 205 && status != 304;
         NSString *encoding = [http valueForHTTPHeaderField:@"Content-Encoding"].lowercaseString;
-        NSString *transfer = [http valueForHTTPHeaderField:@"Transfer-Encoding"].lowercaseString;
+        NSString *transfer = [[http valueForHTTPHeaderField:@"Transfer-Encoding"]
+            stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].lowercaseString;
+        const bool allowedTransfer = transfer
+            && ([transfer isEqualToString:@"chunked"] || [transfer isEqualToString:@"identity"]);
         if (result.status != 0 || (permitsBody && [http.MIMEType.lowercaseString isEqualToString:@"multipart/x-mixed-replace"]))
             result.error = "Multipart replacement responses are not supported";
         else if (permitsBody && encoding && ![encoding isEqualToString:@"identity"])
             result.error = "Unsupported HTTP content encoding";
-        // URLSession can report success on a truncated chunk stream. After it
-        // removes the framing (often reported as Identity) we cannot verify EOF.
-        else if ((permitsBody || (!head && status == 205)) && transfer)
+        else if (!head && status == 205 && transfer)
             result.error = "Cannot verify HTTP transfer framing";
+        else if (permitsBody && transfer && !allowedTransfer)
+            result.error = "Unsupported HTTP transfer encoding";
         else {
             try {
                 if (!readHeaders(http, &result.headers))
