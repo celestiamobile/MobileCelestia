@@ -1372,6 +1372,12 @@ public let gameControllerItem = SettingItem(
                         )
                     ),
                     SettingItem(
+                        name: CelestiaString("LS / L3", comment: "Game controller button"),
+                        associatedItem: .prefSelection(item:
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapL3, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
+                        )
+                    ),
+                    SettingItem(
                         name: CelestiaString("RB / R1", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
                             AssociatedPreferenceSelectionItem(key: .gameControllerRemapRB, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
@@ -1381,6 +1387,12 @@ public let gameControllerItem = SettingItem(
                         name: CelestiaString("RT / R2", comment: "Game controller button"),
                         associatedItem: .prefSelection(item:
                             AssociatedPreferenceSelectionItem(key: .gameControllerRemapRT, options: gamepadActions, defaultOption: GameControllerAction.rollRight.rawValue)
+                        )
+                    ),
+                    SettingItem(
+                        name: CelestiaString("RS / R3", comment: "Game controller button"),
+                        associatedItem: .prefSelection(item:
+                            AssociatedPreferenceSelectionItem(key: .gameControllerRemapR3, options: gamepadActionsWithDefault, defaultOption: GameControllerAction.defaultAction.rawValue)
                         )
                     ),
                     SettingItem(

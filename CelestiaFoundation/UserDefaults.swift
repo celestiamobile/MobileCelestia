@@ -27,6 +27,8 @@ public enum UserDefaultsKey: String, Sendable {
     case gameControllerRemapRT
     case gameControllerRemapLB
     case gameControllerRemapRB
+    case gameControllerRemapL3
+    case gameControllerRemapR3
     case gameControllerRemapDpadLeft
     case gameControllerRemapDpadRight
     case gameControllerRemapDpadUp

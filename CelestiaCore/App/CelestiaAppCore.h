@@ -62,6 +62,8 @@ typedef NS_ENUM(NSUInteger, CelestiaJoystickButton) {
     CelestiaJoystickButton6           = 5,
     CelestiaJoystickButton7           = 6,
     CelestiaJoystickButton8           = 7,
+    CelestiaJoystickButton9           = 8,
+    CelestiaJoystickButton10          = 9,
 } NS_SWIFT_NAME(JoystickButton);
 
 typedef NS_ENUM(NSUInteger, CelestiaScreenshotFileType) {

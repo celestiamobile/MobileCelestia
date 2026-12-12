@@ -114,6 +114,10 @@ public class GameControllerManager: @unchecked Sendable {
                     joyButton = .button5
                 case .RB:
                     joyButton = .button6
+                case .L3:
+                    joyButton = .button9
+                case .R3:
+                    joyButton = .button10
                 default:
                     joyButton = nil
                 }
@@ -175,6 +179,8 @@ public class GameControllerManager: @unchecked Sendable {
         var rightTrigger: GCDeviceButtonInput?
         var leftBumper: GCDeviceButtonInput?
         var rightBumper: GCDeviceButtonInput?
+        var leftThumbstickButton: GCDeviceButtonInput?
+        var rightThumbstickButton: GCDeviceButtonInput?
         var dpadUp: GCDeviceButtonInput?
         var dpadDown: GCDeviceButtonInput?
         var dpadLeft: GCDeviceButtonInput?
@@ -192,6 +198,8 @@ public class GameControllerManager: @unchecked Sendable {
             rightTrigger = extendedGamepad.rightTrigger
             leftBumper = extendedGamepad.leftShoulder
             rightBumper = extendedGamepad.rightShoulder
+            leftThumbstickButton = extendedGamepad.leftThumbstickButton
+            rightThumbstickButton = extendedGamepad.rightThumbstickButton
             dpadUp = extendedGamepad.dpad.up
             dpadDown = extendedGamepad.dpad.down
             dpadLeft = extendedGamepad.dpad.left
@@ -291,6 +299,12 @@ public class GameControllerManager: @unchecked Sendable {
         }
         rightBumper?.valueChangedHandler = { _, _, pressed in
             buttonStateChangedHandler(.RB, .defaultAction, pressed)
+        }
+        leftThumbstickButton?.valueChangedHandler = { _, _, pressed in
+            buttonStateChangedHandler(.L3, .defaultAction, pressed)
+        }
+        rightThumbstickButton?.valueChangedHandler = { _, _, pressed in
+            buttonStateChangedHandler(.R3, .defaultAction, pressed)
         }
         dpadLeft?.valueChangedHandler = { _, _, pressed in
             buttonStateChangedHandler(.dpadLeft, .rollLeft, pressed)

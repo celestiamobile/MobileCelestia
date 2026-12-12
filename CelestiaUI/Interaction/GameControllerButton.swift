@@ -19,6 +19,8 @@ public enum GameControllerButton: Sendable {
     case RT
     case LB
     case RB
+    case L3
+    case R3
     case dpadLeft
     case dpadRight
     case dpadUp
@@ -44,6 +46,10 @@ public extension GameControllerButton {
             return .gameControllerRemapLB
         case .RB:
             return .gameControllerRemapRB
+        case .L3:
+            return .gameControllerRemapL3
+        case .R3:
+            return .gameControllerRemapR3
         case .dpadLeft:
             return .gameControllerRemapDpadLeft
         case .dpadRight:
