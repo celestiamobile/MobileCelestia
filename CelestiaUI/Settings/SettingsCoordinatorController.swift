@@ -187,6 +187,15 @@ public class SettingsCoordinatorController: UIViewController {
     }
 }
 
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension SettingsCoordinatorController: NativeSheetPresentationContainer {
+    public var nativeSheetContentController: UIViewController {
+        loadViewIfNeeded()
+        return navigation
+    }
+}
+#endif
+
 private extension SettingsCoordinatorController {
     func setup() {
         main = SettingsMainViewController(sections: settings, selection: { [weak self] item in

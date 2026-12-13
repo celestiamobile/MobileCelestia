@@ -14,7 +14,7 @@ public extension URL {
     static let apiPrefixURL = URL(string: "https://celestia.mobi/api/2")!
 
     @MainActor
-    static func fromGuide(guideItemID: String, language: String, shareable: Bool? = nil, subscriptionManager: SubscriptionManager? = nil) -> URL {
+    static func fromGuide(guideItemID: String, language: String, shareable: Bool? = nil, subscriptionManager: SubscriptionManager? = nil, collapseTitle: Bool = false) -> URL {
         let baseURL = "https://celestia.mobi/resources/guide"
         var components = URLComponents(string: baseURL)!
         #if os(visionOS)
@@ -33,7 +33,7 @@ public extension URL {
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
-        if CommonWebViewController.supportsNativeGuideHeader {
+        if collapseTitle || CommonWebViewController.supportsNativeGuideHeader {
             queryItems.append(URLQueryItem(name: "titleVisibility", value: "collapsed"))
         }
         #if !os(visionOS) && APPSTORE_BUILD
@@ -55,7 +55,7 @@ public extension URL {
         return components.url!
     }
 
-    static func fromGuideShort(path: String, language: String, shareable: Bool? = nil) -> URL {
+    static func fromGuideShort(path: String, language: String, shareable: Bool? = nil, collapseTitle: Bool = false) -> URL {
         let baseURL = "https://celestia.mobi"
         var components = URLComponents(string: baseURL)!
         components.path = path
@@ -74,7 +74,7 @@ public extension URL {
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
-        if CommonWebViewController.supportsNativeGuideHeader {
+        if collapseTitle || CommonWebViewController.supportsNativeGuideHeader {
             queryItems.append(URLQueryItem(name: "titleVisibility", value: "collapsed"))
         }
         if let shareable = shareable {

@@ -16,9 +16,10 @@ public final class HelpViewController: UIViewController {
     private let actionHandler: ((CommonWebViewController.WebAction, UIViewController) -> Void)?
     private let requestHandler: RequestHandler
     private let assetProvider: AssetProvider
+    private let collapseWebTitle: Bool
 
     private lazy var nav: ToolbarNavigationContainerController = {
-        let url = URL.fromGuideShort(path: "/help/welcome", language: AppCore.language, shareable: false)
+        let url = URL.fromGuideShort(path: "/help/welcome", language: AppCore.language, shareable: false, collapseTitle: collapseWebTitle)
         let assetProvider = self.assetProvider
         let vc = FallbackWebViewController(executor: executor, resourceManager: resourceManager, url: url, requestHandler: requestHandler, actionHandler: actionHandler, showsGuideHeader: true, fallbackViewControllerCreator: OnboardViewController(assetProvider: assetProvider) { [weak self] action in
             guard let self else { return }
@@ -43,8 +44,9 @@ public final class HelpViewController: UIViewController {
         return nav
     }()
 
-    public init(executor: AsyncProviderExecutor, resourceManager: ResourceManager, requestHandler: RequestHandler, assetProvider: AssetProvider, actionHandler: ((CommonWebViewController.WebAction, UIViewController) -> Void)?) {
+    public init(executor: AsyncProviderExecutor, resourceManager: ResourceManager, requestHandler: RequestHandler, assetProvider: AssetProvider, actionHandler: ((CommonWebViewController.WebAction, UIViewController) -> Void)?, collapseWebTitle: Bool = false) {
         self.assetProvider = assetProvider
+        self.collapseWebTitle = collapseWebTitle
         self.executor = executor
         self.resourceManager = resourceManager
         self.actionHandler = actionHandler
@@ -77,6 +79,15 @@ extension HelpViewController: ToolbarContainerViewController {
 
     public func updateToolbar(for viewController: UIViewController) {
         nav.updateToolbar(for: viewController)
+    }
+}
+#endif
+
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension HelpViewController: NativeSheetPresentationContainer {
+    public var nativeSheetContentController: UIViewController {
+        loadViewIfNeeded()
+        return nav
     }
 }
 #endif

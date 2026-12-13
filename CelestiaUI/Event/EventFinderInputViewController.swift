@@ -11,6 +11,8 @@ import CelestiaCore
 import UIKit
 
 class EventFinderInputViewController: UICollectionViewController {
+    private lazy var findBarButtonItem = UIBarButtonItem(title: CelestiaString("Find", comment: "Find (eclipses)"), style: .plain, target: self, action: #selector(findEclipse))
+
     private enum Section {
         case time
         case object
@@ -128,7 +130,7 @@ private extension EventFinderInputViewController {
         title = CelestiaString("Eclipse Finder", comment: "")
         windowTitle = title
 
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: CelestiaString("Find", comment: "Find (eclipses)"), style: .plain, target: self, action: #selector(findEclipse))
+        navigationItem.rightBarButtonItems = [findBarButtonItem]
 
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
         snapshot.appendSections([.time, .object, .type])
@@ -139,7 +141,7 @@ private extension EventFinderInputViewController {
     }
 
     func updateFindButtonState() {
-        navigationItem.rightBarButtonItem?.isEnabled = findSolar || findLunar
+        findBarButtonItem.isEnabled = findSolar || findLunar
     }
 
     @objc private func findEclipse() {

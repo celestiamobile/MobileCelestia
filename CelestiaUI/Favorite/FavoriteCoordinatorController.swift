@@ -132,6 +132,15 @@ extension FavoriteCoordinatorController: UINavigationControllerDelegate {
 }
 #endif
 
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension FavoriteCoordinatorController: NativeSheetPresentationContainer {
+    public var nativeSheetContentController: UIViewController {
+        loadViewIfNeeded()
+        return navigation
+    }
+}
+#endif
+
 private extension FavoriteCoordinatorController {
     func setUp() {
         #if targetEnvironment(macCatalyst)

@@ -12,7 +12,7 @@ import Foundation
 
 public final class FeatureFlagsManager: @unchecked Sendable {
     // Add new flag keys here
-    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia"]
+    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia", "sheetCloseButton"]
 
     private static let storageKey = "FeatureFlagsData"
     private static let deviceIDKey = "FeatureFlagsDeviceID"
@@ -74,7 +74,8 @@ public final class FeatureFlagsManager: @unchecked Sendable {
         return FeatureFlags(
             dummy: json["dummy"] as? Bool ?? false,
             systemFonts: json["systemFonts"] as? Bool ?? false,
-            interactionInertia: json["interactionInertia"] as? Bool ?? false
+            interactionInertia: json["interactionInertia"] as? Bool ?? false,
+            sheetCloseButton: json["sheetCloseButton"] as? Bool ?? false
         )
     }
 

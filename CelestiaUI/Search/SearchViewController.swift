@@ -15,6 +15,18 @@ public protocol SearchContentViewController: UIViewController {
     var contentScrollView: UIScrollView? { get }
 }
 
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension SearchViewController: NativeSheetCloseButtonHandling {
+    func installNativeSheetCloseButton(_ item: UIBarButtonItem, dismissHandler: @escaping () -> Void) {
+        sheetCloseButtonItem = item
+        cancelHandler = dismissHandler
+        if !searchController.isActive && (navigationItem.rightBarButtonItems?.count != 1 || navigationItem.rightBarButtonItem !== item) {
+            navigationItem.rightBarButtonItems = [item]
+        }
+    }
+}
+#endif
+
 public class SearchViewController: UIViewController {
     private var shouldActivate = true
     #if targetEnvironment(macCatalyst)
@@ -169,7 +181,7 @@ private extension SearchViewController {
         searchBar.keyboardAppearance = .dark
         searchBar.delegate = self
         if let sheetCloseButtonItem {
-            navigationItem.rightBarButtonItem = sheetCloseButtonItem
+            navigationItem.rightBarButtonItems = [sheetCloseButtonItem]
         }
 
         if let initialSearchTerm, !initialSearchTerm.isEmpty {
@@ -335,7 +347,7 @@ extension SearchViewController: UISearchControllerDelegate {
     public func willPresentSearchController(_ searchController: UISearchController) {
         searchActivationHandler?()
         if sheetCloseButtonItem != nil {
-            navigationItem.rightBarButtonItem = nil
+            navigationItem.rightBarButtonItems = nil
         }
     }
 
@@ -343,7 +355,7 @@ extension SearchViewController: UISearchControllerDelegate {
         isSearchPresented = false
         pendingSearchFocus = false
         if let sheetCloseButtonItem {
-            navigationItem.rightBarButtonItem = sheetCloseButtonItem
+            navigationItem.rightBarButtonItems = [sheetCloseButtonItem]
         }
     }
 

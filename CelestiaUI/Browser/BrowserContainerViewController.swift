@@ -89,6 +89,24 @@ public class BrowserContainerViewController: UIViewController {
     }
 }
 
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension BrowserContainerViewController: NativeSheetPresentationContainer {
+    public var nativeSheetContentController: UIViewController {
+        loadViewIfNeeded()
+        if controller.parent == nil {
+            let loading = UIViewController()
+            loading.title = CelestiaString("Star Browser", comment: "")
+            loading.view.backgroundColor = .systemBackground
+            controller.setViewControllers([BaseNavigationController(rootViewController: loading)], animated: false)
+            controller.tabBar.isHidden = true
+            install(controller)
+            view.bringSubviewToFront(activityIndicator)
+        }
+        return controller
+    }
+}
+#endif
+
 private extension BrowserContainerViewController {
     func setUp() {
         windowTitle = CelestiaString("Star Browser", comment: "")
@@ -104,7 +122,9 @@ private extension BrowserContainerViewController {
     private func rootItemsLoaded() {
         activityIndicator.isHidden = true
 
-        install(controller)
+        if controller.parent == nil {
+            install(controller)
+        }
         observeWindowTitle(for: controller)
         let handler = { [unowned self] (selection: Selection) -> UIViewController in
             return self.selected(selection)
@@ -153,6 +173,10 @@ private extension BrowserContainerViewController {
             allControllers.append(BrowserCoordinatorController(item: dsoRoot, image: assetProvider.image(for: .browserTabDso), selection: handler, showAddonCategory: showAddonCategory))
         }
         controller.setViewControllers(allControllers, animated: false)
+        #if os(iOS)
+        controller.tabBar.isHidden = false
+        updateNativeSheetNavigationIfNeeded()
+        #endif
         #endif
     }
 

@@ -324,12 +324,12 @@ extension MainViewController {
                     } else {
                         actionHandler = commonWebActionHandler
                     }
-                    let vc = CommonWebViewController(executor: executor, resourceManager: resourceManager, url: .fromGuide(guideItemID: id, language: locale, subscriptionManager: subscriptionManager), requestHandler: requestHandler, actionHandler: actionHandler, matchingQueryKeys: ["guide"], showsGuideHeader: true)
+                    let vc = CommonWebViewController(executor: executor, resourceManager: resourceManager, url: .fromGuide(guideItemID: id, language: locale, subscriptionManager: subscriptionManager, collapseTitle: canUseNativeSheetNavigation), requestHandler: requestHandler, actionHandler: actionHandler, matchingQueryKeys: ["guide"], showsGuideHeader: true)
                     let nav = ToolbarNavigationContainerController(rootViewController: vc)
                     if !CommonWebViewController.supportsNativeGuideHeader {
                         nav.setNavigationBarHidden(true, animated: false)
                     }
-                    showViewController(nav, key: id, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader)
+                    showViewController(nav, key: id, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader, nativeSheetTitle: CelestiaString("Guide", comment: "Fallback navigation title for a guide"))
                 case let .object(path, action):
                     Task {
                         let selection: Selection? = await Task { @CelestiaActor in
@@ -378,7 +378,7 @@ extension MainViewController {
                     let vc = CommonWebViewController(
                         executor: self.executor,
                         resourceManager: self.resourceManager,
-                        url: .fromGuide(guideItemID: item.id, language: locale, subscriptionManager: self.subscriptionManager),
+                        url: .fromGuide(guideItemID: item.id, language: locale, subscriptionManager: self.subscriptionManager, collapseTitle: self.canUseNativeSheetNavigation),
                         requestHandler: self.requestHandler,
                         actionHandler: { [weak self] action, viewController in
                         guard let self else { return }
@@ -399,7 +399,7 @@ extension MainViewController {
                     if !CommonWebViewController.supportsNativeGuideHeader {
                         nav.setNavigationBarHidden(true, animated: false)
                     }
-                    self.showViewController(nav, key: item.id, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader)
+                    self.showViewController(nav, key: item.id, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader, nativeSheetTitle: CelestiaString("News", comment: "Fallback navigation title for news"))
                     return
                 }
             } catch {}
@@ -1262,8 +1262,8 @@ Device Model: \(model)
     }
 
     @objc private func presentHelp(prefersMediumDetent: Bool = false) {
-        let vc = HelpViewController(executor: executor, resourceManager: resourceManager, requestHandler: requestHandler, assetProvider: assetProvider, actionHandler: commonWebActionHandler)
-        showViewController(vc, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader)
+        let vc = HelpViewController(executor: executor, resourceManager: resourceManager, requestHandler: requestHandler, assetProvider: assetProvider, actionHandler: commonWebActionHandler, collapseWebTitle: canUseNativeSheetNavigation)
+        showViewController(vc, prefersMediumDetent: prefersMediumDetent, titleVisible: CommonWebViewController.supportsNativeGuideHeader, customToolbar: CommonWebViewController.supportsNativeGuideHeader, nativeSheetTitle: CelestiaString("Help", comment: "Navigation title for help"))
     }
 
     private func presentEventFinder() {
@@ -1477,13 +1477,26 @@ Device Model: \(model)
                                     prefersMediumDetent: Bool = false,
                                     macOSPreferredSize: CGSize = CGSize(width: 500, height: 600),
                                     titleVisible: Bool = true,
-                                    customToolbar: Bool = false) {
+                                    customToolbar: Bool = false,
+                                    nativeSheetTitle: String? = nil) {
         #if targetEnvironment(macCatalyst)
         PanelSceneDelegate.present(viewController, key: key, preferredSize: macOSPreferredSize, titleVisible: titleVisible, customToolbar: customToolbar)
         #else
-        viewController.isAdaptiveBottomSheet = true
-        viewController.preferredContentSize = view.frame.width > 1024 ? CGSize(width: 393, height: 393) : CGSize(width: 320, height: 320)
-        if Self.canUseSystemSheetPresentationController, let sheet = viewController.sheetPresentationController {
+        let preferredContentSize = view.frame.width > 1024 ? CGSize(width: 393, height: 393) : CGSize(width: 320, height: 320)
+        viewController.preferredContentSize = preferredContentSize
+        let controllerToPresent: UIViewController
+        #if os(iOS)
+        if canUseNativeSheetNavigation, viewController.sheetPresentationController != nil {
+            controllerToPresent = viewController.prepareForNativeSheetPresentation(title: nativeSheetTitle)
+        } else {
+            controllerToPresent = viewController
+        }
+        #else
+        controllerToPresent = viewController
+        #endif
+        controllerToPresent.isAdaptiveBottomSheet = true
+        controllerToPresent.preferredContentSize = preferredContentSize
+        if Self.canUseSystemSheetPresentationController, let sheet = controllerToPresent.sheetPresentationController {
             sheet.prefersGrabberVisible = true
             var detents: [UISheetPresentationController.Detent] = [.small(), .medium(), .large()]
             sheet.selectedDetentIdentifier = prefersMediumDetent ? .medium : .large
@@ -1511,11 +1524,19 @@ Device Model: \(model)
             }
             sheet.detents = detents
         } else {
-            viewController.modalPresentationStyle = .custom
-            viewController.transitioningDelegate = endSlideInManager
+            controllerToPresent.modalPresentationStyle = .custom
+            controllerToPresent.transitioningDelegate = endSlideInManager
         }
 
-        presentAfterDismissCurrent(viewController, animated: true)
+        presentAfterDismissCurrent(controllerToPresent, animated: true)
+        #endif
+    }
+
+    private var canUseNativeSheetNavigation: Bool {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        return featureFlags.sheetCloseButton && Self.canUseSystemSheetPresentationController
+        #else
+        return false
         #endif
     }
 

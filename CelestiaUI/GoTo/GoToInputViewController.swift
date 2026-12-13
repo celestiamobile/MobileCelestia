@@ -65,6 +65,7 @@ class GoToInputViewController: UICollectionViewController {
     private var unit: DistanceUnit = .radii
 
     private let executor: AsyncProviderExecutor
+    private lazy var goBarButtonItem = UIBarButtonItem(title: CelestiaString("Go", comment: "Go to an object"), style: .plain, target: self, action: #selector(go))
 
 #if targetEnvironment(macCatalyst)
     private lazy var goToolbarItem: NSToolbarItem = {
@@ -240,7 +241,7 @@ private extension GoToInputViewController {
         #if !os(visionOS)
         collectionView.keyboardDismissMode = .interactive
         #endif
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: CelestiaString("Go", comment: "Go to an object"), style: .plain, target: self, action: #selector(go))
+        navigationItem.rightBarButtonItems = [goBarButtonItem]
 
         reload()
     }
@@ -278,12 +279,12 @@ extension GoToInputViewController {
 private extension GoToInputViewController {
     func validate() {
         if distance != nil && longitude != nil && latitude != nil {
-            navigationItem.rightBarButtonItem?.isEnabled = true
+            goBarButtonItem.isEnabled = true
             #if targetEnvironment(macCatalyst)
             goToolbarItem.isEnabled = true
             #endif
         } else {
-            navigationItem.rightBarButtonItem?.isEnabled = false
+            goBarButtonItem.isEnabled = false
             #if targetEnvironment(macCatalyst)
             goToolbarItem.isEnabled = false
             #endif

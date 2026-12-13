@@ -96,7 +96,11 @@ open class SubscriptionBackingViewController: UIViewController {
 
     open func configureEmptyNavigationBar() {
         navigationItem.leftBarButtonItem = nil
-        navigationItem.rightBarButtonItem = nil
+        navigationItem.rightBarButtonItems = nil
+    }
+
+    private func updateRightBarButtonItems(from item: UINavigationItem) {
+        navigationItem.rightBarButtonItems = item.rightBarButtonItems
     }
 
     @objc private func handleSubscriptionStatusChanged() {
@@ -180,8 +184,12 @@ open class SubscriptionBackingViewController: UIViewController {
             })
             observations.insert(viewController.navigationItem.observe(\.rightBarButtonItem, options: [.initial, .new]) { [weak self] item, _ in
                 MainActor.assumeIsolated {
-                    guard let self else { return }
-                    self.navigationItem.rightBarButtonItem = item.rightBarButtonItem
+                    self?.updateRightBarButtonItems(from: item)
+                }
+            })
+            observations.insert(viewController.navigationItem.observe(\.rightBarButtonItems, options: [.initial, .new]) { [weak self] item, _ in
+                MainActor.assumeIsolated {
+                    self?.updateRightBarButtonItems(from: item)
                 }
             })
             install(viewController)

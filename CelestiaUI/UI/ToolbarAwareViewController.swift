@@ -192,6 +192,12 @@ open class ToolbarNavigationContainerController: UIViewController, ToolbarContai
     #endif
 }
 
+#if os(iOS) && !targetEnvironment(macCatalyst)
+extension ToolbarNavigationContainerController: NativeSheetPresentationContainer {
+    public var nativeSheetContentController: UIViewController { navigation }
+}
+#endif
+
 #if targetEnvironment(macCatalyst)
 @MainActor
 protocol ToolbarAwareNavigationControllerDelegate: UINavigationControllerDelegate {

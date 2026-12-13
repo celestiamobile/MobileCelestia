@@ -10,6 +10,8 @@
 import LinkPresentation
 import UIKit
 
+private let navigationWillShowNotification = Notification.Name("UINavigationControllerWillShowViewControllerNotification")
+
 public enum PopoverSource {
     case barButtonItem(barButtonItem: UIBarButtonItem)
     case view(view: UIView, sourceRect: CGRect?)
@@ -167,7 +169,7 @@ public class BaseNavigationController: UINavigationController {
     }
 
     private func commonInit() {
-        NotificationCenter.default.addObserver(self, selector: #selector(willShowViewController(_:)), name: Notification.Name("UINavigationControllerWillShowViewControllerNotification"), object: self)
+        NotificationCenter.default.addObserver(self, selector: #selector(willShowViewController(_:)), name: navigationWillShowNotification, object: self)
     }
 
     @objc private func willShowViewController(_ notification: Notification) {
@@ -176,6 +178,196 @@ public class BaseNavigationController: UINavigationController {
         observeWindowTitle(for: viewController)
     }
 }
+
+#if os(iOS) && !targetEnvironment(macCatalyst)
+public protocol NativeSheetPresentationContainer: UIViewController {
+    var nativeSheetContentController: UIViewController { get }
+}
+
+protocol NativeSheetCloseButtonHandling: UIViewController {
+    func installNativeSheetCloseButton(_ item: UIBarButtonItem, dismissHandler: @escaping () -> Void)
+}
+
+private enum NativeSheetKeys {
+    @MainActor static var presentation: UInt8 = 0
+    @MainActor static var navigationControls: UInt8 = 0
+    @MainActor static var navigationItemState: UInt8 = 0
+}
+
+public extension UIViewController {
+    func prepareForNativeSheetPresentation(title: String? = nil) -> UIViewController {
+        let presented: UIViewController
+        if self is UINavigationController || self is UITabBarController || self is NativeSheetPresentationContainer {
+            presented = self
+        } else {
+            presented = BaseNavigationController(rootViewController: self)
+            presented.modalPresentationStyle = modalPresentationStyle
+            presented.isModalInPresentation = isModalInPresentation
+        }
+        let presentation = NativeSheetPresentation(root: presented, fallbackTitle: title)
+        objc_setAssociatedObject(presented, &NativeSheetKeys.presentation, presentation, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        presentation.configure(presented)
+        return presented
+    }
+
+    func updateNativeSheetNavigationIfNeeded() {
+        var container: UIViewController? = self
+        while let current = container {
+            if let presentation = objc_getAssociatedObject(current, &NativeSheetKeys.presentation) as? NativeSheetPresentation {
+                presentation.configure(self)
+                return
+            }
+            container = current.parent
+        }
+    }
+}
+
+@MainActor private final class NativeSheetPresentation: NSObject {
+    weak var root: UIViewController?
+    let fallbackTitle: String?
+
+    init(root: UIViewController, fallbackTitle: String?) {
+        self.root = root
+        self.fallbackTitle = fallbackTitle
+        super.init()
+    }
+
+    func configure(_ controller: UIViewController) {
+        if let navigation = controller as? UINavigationController {
+            if let controls = objc_getAssociatedObject(navigation, &NativeSheetKeys.navigationControls) as? NativeSheetNavigationControls {
+                controls.updateTopViewController()
+            } else {
+                let controls = NativeSheetNavigationControls(navigation: navigation, presentation: self)
+                objc_setAssociatedObject(navigation, &NativeSheetKeys.navigationControls, controls, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        } else if let tabs = controller as? UITabBarController {
+            let controllers = tabs.viewControllers ?? []
+            if controllers.contains(where: { !($0 is UINavigationController || $0 is NativeSheetPresentationContainer) }) {
+                let selectedIndex = tabs.selectedIndex
+                tabs.setViewControllers(nil, animated: false)
+                let wrapped = controllers.map { child -> UIViewController in
+                    if child is UINavigationController || child is NativeSheetPresentationContainer {
+                        return child
+                    }
+                    let navigation = BaseNavigationController(rootViewController: child)
+                    navigation.tabBarItem = child.tabBarItem
+                    return navigation
+                }
+                tabs.setViewControllers(wrapped, animated: false)
+                tabs.selectedIndex = min(selectedIndex, max(0, wrapped.count - 1))
+            }
+            for child in tabs.viewControllers ?? [] {
+                configure(child)
+            }
+        } else if let container = controller as? NativeSheetPresentationContainer {
+            configure(container.nativeSheetContentController)
+        }
+    }
+
+    @objc func closeSheet() {
+        root?.presentingViewController?.dismiss(animated: true)
+    }
+}
+
+private final class NativeSheetCloseButtonItem: UIBarButtonItem {}
+
+@MainActor private final class NativeSheetNavigationItemState {
+    let closeButton: UIBarButtonItem
+    var automaticTitle: String?
+
+    init(presentation: NativeSheetPresentation) {
+        closeButton = NativeSheetCloseButtonItem(barButtonSystemItem: .close, target: presentation, action: #selector(NativeSheetPresentation.closeSheet))
+    }
+}
+
+@MainActor private final class NativeSheetNavigationControls: NSObject {
+    private weak var navigation: UINavigationController?
+    private weak var shownController: UIViewController?
+    private let presentation: NativeSheetPresentation
+    private var observations: [NSKeyValueObservation] = []
+    private var itemState: NativeSheetNavigationItemState?
+    private var isUpdating = false
+
+    init(navigation: UINavigationController, presentation: NativeSheetPresentation) {
+        self.navigation = navigation
+        self.presentation = presentation
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(willShowViewController(_:)), name: navigationWillShowNotification, object: navigation)
+        updateTopViewController()
+    }
+
+    func updateTopViewController() {
+        guard let navigation, let top = navigation.topViewController else { return }
+        navigation.setNavigationBarHidden(false, animated: false)
+        observe(top)
+    }
+
+    @objc private func willShowViewController(_ notification: Notification) {
+        guard let next = notification.userInfo?["UINavigationControllerNextVisibleViewController"] as? UIViewController else { return }
+        navigation?.setNavigationBarHidden(false, animated: false)
+        observe(next)
+        navigation?.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in
+            guard let self, let top = self.navigation?.topViewController else { return }
+            self.observe(top)
+        }
+    }
+
+    private func observe(_ controller: UIViewController) {
+        controller.loadViewIfNeeded()
+        if shownController !== controller {
+            observations = []
+            shownController = controller
+            if let state = objc_getAssociatedObject(controller, &NativeSheetKeys.navigationItemState) as? NativeSheetNavigationItemState {
+                itemState = state
+            } else {
+                let state = NativeSheetNavigationItemState(presentation: presentation)
+                objc_setAssociatedObject(controller, &NativeSheetKeys.navigationItemState, state, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                itemState = state
+            }
+            observations = [
+                controller.navigationItem.observe(\.rightBarButtonItems, options: .new) { [weak self] _, _ in
+                    MainActor.assumeIsolated { self?.updateNavigationItem() }
+                },
+                controller.navigationItem.observe(\.rightBarButtonItem, options: .new) { [weak self] _, _ in
+                    MainActor.assumeIsolated { self?.updateNavigationItem() }
+                },
+                controller.navigationItem.observe(\.title, options: .new) { [weak self] _, _ in
+                    MainActor.assumeIsolated { self?.updateNavigationItem() }
+                },
+            ]
+        }
+        updateNavigationItem()
+    }
+
+    private func updateNavigationItem() {
+        guard !isUpdating, let controller = shownController, let itemState else { return }
+        isUpdating = true
+        defer { isUpdating = false }
+        let closeButton = itemState.closeButton
+        if let custom = controller as? NativeSheetCloseButtonHandling {
+            custom.installNativeSheetCloseButton(closeButton) { [weak presentation = presentation] in
+                presentation?.closeSheet()
+            }
+        } else {
+            let existingItems = controller.navigationItem.rightBarButtonItems ?? []
+            // UIKit lays out trailing items from the screen edge inward.
+            let items = [closeButton] + existingItems.filter { !($0 is NativeSheetCloseButtonItem) }
+            if !existingItems.elementsEqual(items, by: { $0 === $1 }) {
+                controller.navigationItem.rightBarButtonItems = items
+            }
+        }
+        if let fallbackTitle = presentation.fallbackTitle {
+            let title = controller.navigationItem.title
+            if title?.isEmpty != false || title == itemState.automaticTitle {
+                if fallbackTitle != title {
+                    itemState.automaticTitle = fallbackTitle
+                    controller.navigationItem.title = fallbackTitle
+                }
+            }
+        }
+    }
+}
+#endif
 
 public extension UIViewController {
     var front: UIViewController? {
