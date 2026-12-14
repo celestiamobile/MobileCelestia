@@ -15,6 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (CGFloat)catalystScaleFactor;
 + (CGPoint)currentMouseLocation;
++ (BOOL)isOptionKeyPressed;
 + (nullable id)nsWindowForUIWindow:(id)uiWindow;
 + (void)disableRestorationForNSWindow:(NSWindow *)window;
 + (void)openFolder:(NSURL *)folderURL;

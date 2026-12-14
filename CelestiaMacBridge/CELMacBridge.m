@@ -42,6 +42,10 @@
     return point;
 }
 
++ (BOOL)isOptionKeyPressed {
+    return ([NSEvent modifierFlags] & NSEventModifierFlagOption) != 0;
+}
+
 + (id)nsWindowForUIWindow:(id)uiWindow {
     // https://gist.github.com/steipete/30c33740bf0ebc34a0da897cba52fefe
     id delegate = [[NSApplication sharedApplication] delegate];

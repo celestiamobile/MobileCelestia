@@ -176,6 +176,7 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 
 @property NSInteger toneMapping;
 @property float exposure;
+@property BOOL transparentBackground;
 
 // Use on the core thread after renderer initialization; applied on the next draw.
 // Enabled requests 4 samples, disabled requests 1, subject to hardware limits.

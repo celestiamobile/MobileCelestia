@@ -23,7 +23,7 @@ import UIKit
 import UserNotifications
 
 enum MenuBarAction: Hashable, Equatable {
-    case captureImage
+    case captureImage(transparent: Bool)
     case showAbout
     case selectSol
     case showSearch
@@ -516,7 +516,12 @@ extension AppDelegate {
     }
 
     @objc private func captureImage() {
-        NotificationCenter.default.post(name: menuBarActionNotificationName, object: nil, userInfo: [menuBarActionNotificationKey: MenuBarAction.captureImage])
+        #if targetEnvironment(macCatalyst)
+        let transparent = MacBridge.isOptionKeyPressed
+        #else
+        let transparent = false
+        #endif
+        NotificationCenter.default.post(name: menuBarActionNotificationName, object: nil, userInfo: [menuBarActionNotificationKey: MenuBarAction.captureImage(transparent: transparent)])
     }
 
     @objc private func showAbout() {
@@ -696,6 +701,10 @@ class MacBridge {
 
     static var currentMouseLocation: CGPoint? {
         return clazz.value(forKey: "currentMouseLocation") as? CGPoint
+    }
+
+    static var isOptionKeyPressed: Bool {
+        return clazz.value(forKey: "isOptionKeyPressed") as! Bool
     }
 
     static func nsWindowForUIWindow(_ uiWindow: UIWindow) -> NSObject? {

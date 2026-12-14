@@ -467,8 +467,8 @@ extension MainViewController {
             return
         }
         switch action {
-        case .captureImage:
-            shareImage()
+        case .captureImage(let transparent):
+            shareImage(transparent: transparent)
         case .showAbout:
             let vc = AboutViewController(bundle: .app, assetProvider: assetProvider)
             showViewController(ToolbarNavigationContainerController(rootViewController: vc), customToolbar: true)
@@ -1007,7 +1007,7 @@ Device Model: \(model)
         }
     }
 
-    private func shareImage() {
+    private func shareImage(transparent: Bool = false) {
         let url: URL
         do {
             url = try URL.temp().appendingPathComponent("CelestiaScreenshot.png")
@@ -1018,6 +1018,15 @@ Device Model: \(model)
         let executor = self.executor
         Task {
             let success = await executor.get { core in
+                let wasTransparent = core.transparentBackground
+                if transparent {
+                    core.transparentBackground = true
+                }
+                defer {
+                    if transparent {
+                        core.transparentBackground = wasTransparent
+                    }
+                }
                 nonisolated(unsafe) var success = false
                 executor.prepare {
                     core.draw()
