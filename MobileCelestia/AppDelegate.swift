@@ -196,6 +196,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             #endif
             options.tracesSampleRate = 0
             options.enableAutoPerformanceTracing = false
+            options.enableCaptureFailedRequests = false
         }
         #endif
 
