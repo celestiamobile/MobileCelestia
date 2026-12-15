@@ -508,6 +508,7 @@
             { "path": "referencemark.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "rendcontext.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "rendcontext.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "radiometry.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "render.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "render.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "renderglsl.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
