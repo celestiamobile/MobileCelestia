@@ -39,6 +39,20 @@ class MainViewController: UIViewController {
             self.toolbarActionSelected(ac)
         }
         #if !targetEnvironment(macCatalyst)
+        controller.menuProvider = { [weak self, weak controller] action in
+            guard let action = action as? AppToolbarAction, action == .share else { return nil }
+            return UIMenu(children: [
+                UIAction(title: CelestiaString("Share Image", comment: "Share a screenshot")) { _ in
+                    controller?.dismiss(animated: true) { self?.shareImage() }
+                },
+                UIAction(title: CelestiaString("Share Transparent PNG", comment: "Share a screenshot with a transparent background")) { _ in
+                    controller?.dismiss(animated: true) { self?.shareImage(transparent: true) }
+                },
+                UIAction(title: CelestiaString("Share URL", comment: "Share the current view URL")) { _ in
+                    controller?.dismiss(animated: true) { self?.shareURL() }
+                },
+            ])
+        }
         controller.modalPresentationStyle = .custom
         controller.transitioningDelegate = toolbarSlideInManager
         #endif
@@ -1041,6 +1055,10 @@ Device Model: \(model)
                 self.saveFile(url)
                 return
                 #else
+                if transparent {
+                    self.showShareSheet(for: url)
+                    return
+                }
                 if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
                     try? FileManager.default.removeItem(at: url)
                     self.showShareSheet(for: image)

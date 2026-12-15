@@ -60,6 +60,7 @@ class ToolbarViewController: UICollectionViewController {
     private var selectedAction: ToolbarAction?
 
     var selectionHandler: ((ToolbarAction) -> Void)?
+    var menuProvider: ((ToolbarAction) -> UIMenu?)?
 
     init(actions: [[ToolbarAction]], finishOnSelection: Bool = true) {
         self.actions = actions
@@ -112,6 +113,7 @@ extension ToolbarViewController {
         cell.backgroundConfiguration = .clear()
         let action = actions[indexPath.section][indexPath.item]
         var contentConfiguration = ToolbarEntryConfiguration(itemTitle: action.title, itemImage: action.image)
+        contentConfiguration.menu = menuProvider?(action)
         contentConfiguration.touchUpHandler = { [unowned self] _, inside in
             guard inside else { return }
             if self.finishOnSelection {

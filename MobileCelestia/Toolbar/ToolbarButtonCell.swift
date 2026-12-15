@@ -16,6 +16,7 @@ struct ToolbarEntryConfiguration: UIContentConfiguration {
     var itemImage: UIImage?
     var touchDownHandler: ((UIControl) -> Void)?
     var touchUpHandler: ((UIControl, Bool) -> Void)?
+    var menu: UIMenu?
 
     func makeContentView() -> UIView & UIContentView {
         return ToolbarEntryView(configuration: self)
@@ -26,7 +27,7 @@ struct ToolbarEntryConfiguration: UIContentConfiguration {
     }
 }
 
-class ToolbarEntryView: UIView, UIContentView {
+class ToolbarEntryView: UIView, UIContentView, UIContextMenuInteractionDelegate {
     private enum Constants {
         static let iconDimension: CGFloat = 24
         static let highlightAnimationDuration: TimeInterval = 0.1
@@ -110,6 +111,7 @@ class ToolbarEntryView: UIView, UIContentView {
         background.addTarget(self, action: #selector(touchUpInside(_:)), for: .touchUpInside)
         background.addTarget(self, action: #selector(touchUpOutside(_:)), for: .touchUpOutside)
         background.addTarget(self, action: #selector(touchCancelled(_:)), for: .touchCancel)
+        background.addInteraction(UIContextMenuInteraction(delegate: self))
 
         addSubview(background)
         NSLayoutConstraint.activate([
@@ -152,6 +154,11 @@ class ToolbarEntryView: UIView, UIContentView {
         currentConfiguration = configuration
         label.text = configuration.itemTitle
         iconImageView.configuration.image = configuration.itemImage?.withRenderingMode(.alwaysTemplate)
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        guard let menu = currentConfiguration.menu else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
     }
 
     @objc private func touchDown(_ sender: UIButton) {
