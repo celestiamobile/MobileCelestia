@@ -7,7 +7,9 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+#include <cmath>
 #include <celengine/body.h>
+#include <celengine/glsupport.h>
 #include <celengine/location.h>
 #include <celutil/flag.h>
 
@@ -291,6 +293,17 @@ FEATUREMETHODS(Other)
 
 - (NSInteger)toneMapping { return static_cast<NSInteger>(core->getRenderer()->getToneMappingMode()); }
 - (void)setToneMapping:(NSInteger)value { core->getRenderer()->setToneMappingMode(static_cast<ToneMappingMode>(value)); }
+
+- (NSInteger)exposureMode { return static_cast<NSInteger>(core->getRenderer()->getExposureMode()); }
+- (void)setExposureMode:(NSInteger)value {
+    core->getRenderer()->setExposureMode(celestia::gl::sRGBRendering ? static_cast<ExposureMode>(value) : ExposureMode::Legacy);
+}
+- (float)cameraExposureEV { return std::log2(core->getRenderer()->getCameraExposure()); }
+- (void)setCameraExposureEV:(float)value { core->getRenderer()->setCameraExposure(std::exp2(value)); }
+- (float)autoExposureCompensation { return core->getRenderer()->getAutoExposureCompensation(); }
+- (void)setAutoExposureCompensation:(float)value { core->getRenderer()->setAutoExposureCompensation(value); }
+- (NSInteger)autoExposureMeteringRate { return core->getRenderer()->getAutoExposureMeteringRate(); }
+- (void)setAutoExposureMeteringRate:(NSInteger)value { core->getRenderer()->setAutoExposureMeteringRate(static_cast<int>(value)); }
 
 - (BOOL)transparentBackground { return core->getRenderer()->getTransparentBackground(); }
 - (void)setTransparentBackground:(BOOL)value { core->getRenderer()->setTransparentBackground(static_cast<bool>(value)); }

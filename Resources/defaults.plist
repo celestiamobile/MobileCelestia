@@ -188,6 +188,14 @@
 		<real>0.5</real>
 		<key>toneMapping</key>
 		<integer>0</integer>
+		<key>exposureMode</key>
+		<integer>0</integer>
+		<key>cameraExposureEV</key>
+		<real>0.0</real>
+		<key>autoExposureCompensation</key>
+		<real>0.0</real>
+		<key>autoExposureMeteringRate</key>
+		<integer>15</integer>
 		<key>exposure</key>
 		<real>1.0</real>
 		<key>starPointRadius</key>

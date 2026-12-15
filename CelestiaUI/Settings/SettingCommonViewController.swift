@@ -127,6 +127,10 @@ extension SettingCommonViewController {
             listConfiguration.text = row.name
             listConfiguration.secondaryText = row.subtitle
             let rawValue = core.value(forKey: key) as! Double
+            if item.step != nil {
+                let formattedValue = rawValue.formatted(.number.precision(.fractionLength(0...2)))
+                listConfiguration.text = "\(row.name): \(formattedValue)"
+            }
             let value: Double
             if isLogarithmic {
                 let logMin = log(minValue)
@@ -139,13 +143,15 @@ extension SettingCommonViewController {
             configuration = SliderConfiguration(
                 listContent: listConfiguration,
                 value: value
-            ) { [weak self] newValue in
+            ) { [weak self, weak cell] newValue in
                 guard let self = self else { return }
                 let transformed: Double
                 if isLogarithmic {
                     let logMin = log(minValue)
                     let logMax = log(maxValue)
                     transformed = exp(logMin + newValue * (logMax - logMin))
+                } else if let step = item.step {
+                    transformed = (newValue * (maxValue - minValue) / step).rounded() * step + minValue
                 } else {
                     transformed = newValue * (maxValue - minValue) + minValue
                 }
@@ -154,6 +160,9 @@ extension SettingCommonViewController {
                         $0.setValue(transformed, forKey: key)
                     }
                     self.userDefaults.set(transformed, forKey: key)
+                    if item.step != nil, let cell, self.collectionView.indexPath(for: cell) == indexPath {
+                        self.collectionView.reconfigureItems(at: [indexPath])
+                    }
                 }
             }
         case .action:
