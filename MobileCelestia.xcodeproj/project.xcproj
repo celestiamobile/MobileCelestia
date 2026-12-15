@@ -424,6 +424,8 @@
             { "path": "asterism.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "astroobj.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "atmosphere.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "autoexposure.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "autoexposure.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "axisarrow.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "axisarrow.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "body.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
