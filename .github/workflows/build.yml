@@ -17,6 +17,11 @@ name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      local_mac:
+        description: 'Use the self-hosted Mac for a trusted develop or main build'
+        type: boolean
+        default: false
   push:
     branches:
       - 'releases/*'
@@ -74,7 +79,10 @@ jobs:
     needs: check-build
     if: needs.check-build.outputs.should_build == 'true'
     name: 'Build ${{ matrix.name }}'
-    runs-on: xcode-27
+    runs-on: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.local_mac &&
+      (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') &&
+      'local-xcode-27' || 'xcode-27' }}
 
     strategy:
       fail-fast: false
@@ -101,11 +109,17 @@ jobs:
             backend: angle
             name: Catalyst (App Store)
 
-    env:
-      XC_ARCHIVE_PARENT_PATH: '${{ github.workspace }}/archive'
-      XC_ARCHIVE_PATH: '${{ github.workspace }}/archive/MobileCelestia.xcarchive'
-
     steps:
+      - name: Configure Xcode and temporary build paths
+        run: |
+          export DEVELOPER_DIR="/Applications/Xcode_${XC_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          {
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR"
+            echo "XC_ARCHIVE_PARENT_PATH=$RUNNER_TEMP/archive"
+            echo "XC_ARCHIVE_PATH=$RUNNER_TEMP/archive/MobileCelestia.xcarchive"
+          } >> "$GITHUB_ENV"
+
       - name: Checkout MobileCelestia
         uses: actions/checkout@v4
         with:
@@ -167,9 +181,9 @@ jobs:
 
       - name: Download Pre-built Dependencies
         run: |
-          wget https://github.com/celestiamobile/apple-android-dependencies/releases/download/${{ env.DEPENDENCY_VERSION }}/apple-dependencies.tar.gz -O /tmp/apple-dependencies.tar.gz
+          wget https://github.com/celestiamobile/apple-android-dependencies/releases/download/${{ env.DEPENDENCY_VERSION }}/apple-dependencies.tar.gz -O "$RUNNER_TEMP/apple-dependencies.tar.gz"
           mkdir -p MobileCelestia/libs/dependency
-          tar -xzf /tmp/apple-dependencies.tar.gz -C MobileCelestia/libs/dependency
+          tar -xzf "$RUNNER_TEMP/apple-dependencies.tar.gz" -C MobileCelestia/libs/dependency
 
       - name: Use libepoxy with ANGLE
         if: matrix.backend == 'angle'
@@ -177,11 +191,6 @@ jobs:
           cd MobileCelestia/libs/dependency
           rm -rf libepoxy.xcframework
           mv libepoxy_angle.xcframework libepoxy.xcframework
-
-      - name: Select Latest Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_${{ env.XC_VERSION }}.app
-          xcodebuild -version
 
       - name: Running imagemagick
         run: sh $GITHUB_WORKSPACE/MobileCelestia/scripts/downsize_textures.sh
@@ -200,30 +209,37 @@ jobs:
 
       - name: Install Provisioning Profiles
         run: |
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          profiles="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$profiles"
+          install_profile() {
+            if [[ ! -e "$profiles/$2" ]]; then
+              echo "$2" >> "$RUNNER_TEMP/installed-profiles"
+              cp "$RUNNER_TEMP/$1" "$profiles/$2"
+            fi
+          }
 
           echo "${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/ios_distribution.mobileprovision
           security cms -D -i $RUNNER_TEMP/ios_distribution.mobileprovision > $RUNNER_TEMP/ios_profile.plist
           IOS_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' $RUNNER_TEMP/ios_profile.plist)
-          cp $RUNNER_TEMP/ios_distribution.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/${IOS_UUID}.mobileprovision
+          install_profile ios_distribution.mobileprovision "${IOS_UUID}.mobileprovision"
           echo "IOS_PROVISIONING_PROFILE_UUID=${IOS_UUID}" >> $GITHUB_ENV
 
           echo "${{ secrets.IOS_NSE_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/ios_nse.mobileprovision
           security cms -D -i $RUNNER_TEMP/ios_nse.mobileprovision > $RUNNER_TEMP/ios_nse_profile.plist
           IOS_NSE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' $RUNNER_TEMP/ios_nse_profile.plist)
-          cp $RUNNER_TEMP/ios_nse.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/${IOS_NSE_UUID}.mobileprovision
+          install_profile ios_nse.mobileprovision "${IOS_NSE_UUID}.mobileprovision"
           echo "IOS_NSE_PROVISIONING_PROFILE_UUID=${IOS_NSE_UUID}" >> $GITHUB_ENV
 
           echo "${{ secrets.MAC_APP_STORE_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/mac_distribution.provisionprofile
           security cms -D -i $RUNNER_TEMP/mac_distribution.provisionprofile > $RUNNER_TEMP/mac_app_store_profile.plist
           MAC_APP_STORE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' $RUNNER_TEMP/mac_app_store_profile.plist)
-          cp $RUNNER_TEMP/mac_distribution.provisionprofile ~/Library/MobileDevice/Provisioning\ Profiles/${MAC_APP_STORE_UUID}.provisionprofile
+          install_profile mac_distribution.provisionprofile "${MAC_APP_STORE_UUID}.provisionprofile"
           echo "MAC_APP_STORE_PROVISIONING_PROFILE_UUID=${MAC_APP_STORE_UUID}" >> $GITHUB_ENV
 
           echo "${{ secrets.MAC_DEVELOPER_ID_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/mac_developer_id.provisionprofile
           security cms -D -i $RUNNER_TEMP/mac_developer_id.provisionprofile > $RUNNER_TEMP/mac_developer_id_profile.plist
           MAC_DEVELOPER_ID_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' $RUNNER_TEMP/mac_developer_id_profile.plist)
-          cp $RUNNER_TEMP/mac_developer_id.provisionprofile ~/Library/MobileDevice/Provisioning\ Profiles/${MAC_DEVELOPER_ID_UUID}.provisionprofile
+          install_profile mac_developer_id.provisionprofile "${MAC_DEVELOPER_ID_UUID}.provisionprofile"
           echo "MAC_DEVELOPER_ID_PROVISIONING_PROFILE_UUID=${MAC_DEVELOPER_ID_UUID}" >> $GITHUB_ENV
 
       - name: Patch ExportOptions Plists
@@ -236,38 +252,29 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:${MAC_BUNDLE_ID} ${MAC_APP_STORE_PROVISIONING_PROFILE_UUID}" MobileCelestia/ExportOptions-macosx-appStore.plist
           /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:${MAC_DEV_ID_BUNDLE_ID} ${MAC_DEVELOPER_ID_PROVISIONING_PROFILE_UUID}" MobileCelestia/ExportOptions-macosx-developerID.plist
 
-      - name: Install Certificates (Mac Installer)
+      - name: Install signing certificates in a temporary keychain
+        env:
+          INSTALLER: ${{ secrets.MAC_INSTALLER_P12_BASE64 }}
+          DISTRIBUTION: ${{ secrets.DISTRIBUTION_P12_BASE64 }}
+          DEVELOPER_ID: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
         run: |
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing-mac-installer.keychain-db
-          KEYCHAIN_PASSWORD=temppassword
-          echo "${{ secrets.MAC_INSTALLER_P12_BASE64 }}" | base64 --decode > $RUNNER_TEMP/mac_installer.p12
-          security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security import "$RUNNER_TEMP/mac_installer.p12" -P "${{ secrets.P12_PASSWORD }}" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-          security list-keychains -d user -s $(security list-keychains -d user | sed -e s/\"//g) $KEYCHAIN_PATH
-
-      - name: Install Certificates (Apple Distribution)
-        run: |
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing-distribution.keychain-db
-          KEYCHAIN_PASSWORD=temppassword
-          echo "${{ secrets.DISTRIBUTION_P12_BASE64 }}" | base64 --decode > $RUNNER_TEMP/distribution.p12
-          security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security import "$RUNNER_TEMP/distribution.p12" -P "${{ secrets.P12_PASSWORD }}" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-          security list-keychains -d user -s $(security list-keychains -d user | sed -e s/\"//g) $KEYCHAIN_PATH
-
-      - name: Install Certificates (Developer ID)
-        run: |
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing-developer-id.keychain-db
-          KEYCHAIN_PASSWORD=temppassword
-          echo "${{ secrets.DEVELOPER_ID_P12_BASE64 }}" | base64 --decode > $RUNNER_TEMP/developer_id.p12
-          security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security import "$RUNNER_TEMP/developer_id.p12" -P "${{ secrets.P12_PASSWORD }}" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-          security list-keychains -d user -s $(security list-keychains -d user | sed -e s/\"//g) $KEYCHAIN_PATH
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 32)
+          keychains=()
+          while IFS= read -r path; do
+            keychains+=("$path")
+          done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//;s/"$//')
+          security create-keychain -p "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" "${keychains[@]}"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          trap 'rm -f "$RUNNER_TEMP/signing.p12"' EXIT
+          for certificate in "$INSTALLER" "$DISTRIBUTION" "$DEVELOPER_ID"; do
+            printf '%s' "$certificate" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+            security import "$RUNNER_TEMP/signing.p12" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild -k "$keychain"
+          done
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
 
       - name: Build Archive (iOS)
         if: matrix.sdk == 'iphoneos'
@@ -298,8 +305,8 @@ jobs:
 
       - name: Create .zip for .xcarchive
         run: |
-          cd ${{ env.XC_ARCHIVE_PARENT_PATH }}
-          zip -r -v -y $RUNNER_TEMP/artifacts/archive/Archive.zip *.xcarchive
+          cd "$XC_ARCHIVE_PARENT_PATH"
+          zip -r -v -y "$RUNNER_TEMP/artifacts/archive/Archive.zip" ./*.xcarchive
 
       - name: Copy .ipa
         if: matrix.sdk == 'iphoneos'
@@ -335,7 +342,7 @@ jobs:
           SENTRY_ORG: celestia-vs
           SENTRY_PROJECT: apple-ios
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: sentry-cli debug-files upload --include-sources ${{ env.XC_ARCHIVE_PATH }}/dSYMs
+        run: sentry-cli debug-files upload --include-sources "$XC_ARCHIVE_PATH/dSYMs"
 
       - name: Upload Symbols (Mac)
         if: matrix.sdk == 'macosx'
@@ -343,10 +350,24 @@ jobs:
           SENTRY_ORG: celestia-vs
           SENTRY_PROJECT: apple-catalyst
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: sentry-cli debug-files upload --include-sources ${{ env.XC_ARCHIVE_PATH }}/dSYMs
+        run: sentry-cli debug-files upload --include-sources "$XC_ARCHIVE_PATH/dSYMs"
 
       - name: Notarize App
         if: matrix.sdk == 'macosx' && matrix.signing == 'developerID'
+        env:
+          AC_ACCOUNT_NAME: ${{ secrets.AC_ACCOUNT_NAME }}
+          AC_ACCOUNT_PASSWORD: ${{ secrets.AC_ACCOUNT_PASSWORD }}
         run: |
-          xcrun notarytool store-credentials "AC_PASSWORD" --apple-id ${{ secrets.AC_ACCOUNT_NAME }} --team-id 22NR5428TD --password ${{ secrets.AC_ACCOUNT_PASSWORD }}
-          xcrun notarytool submit "$RUNNER_TEMP/artifacts/product/App.zip" --keychain-profile "AC_PASSWORD" --wait
+          xcrun notarytool submit "$RUNNER_TEMP/artifacts/product/App.zip" --apple-id "$AC_ACCOUNT_NAME" --team-id 22NR5428TD --password "$AC_ACCOUNT_PASSWORD" --wait
+
+      - name: Remove temporary signing files
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/installed-profiles" ]]; then
+            while IFS= read -r profile; do
+              rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$profile"
+            done < "$RUNNER_TEMP/installed-profiles"
+          fi
+          if [[ -f "$RUNNER_TEMP/signing.keychain-db" ]]; then
+            security delete-keychain "$RUNNER_TEMP/signing.keychain-db"
+          fi
