@@ -294,6 +294,9 @@ FEATUREMETHODS(Other)
 - (NSInteger)toneMapping { return static_cast<NSInteger>(core->getRenderer()->getToneMappingMode()); }
 - (void)setToneMapping:(NSInteger)value { core->getRenderer()->setToneMappingMode(static_cast<ToneMappingMode>(value)); }
 
+- (float)bloomStrength { return core->getRenderer()->getBloomStrength(); }
+- (void)setBloomStrength:(float)value { core->getRenderer()->setBloomStrength(value); }
+
 - (NSInteger)exposureMode { return static_cast<NSInteger>(core->getRenderer()->getExposureMode()); }
 - (void)setExposureMode:(NSInteger)value {
     core->getRenderer()->setExposureMode(celestia::gl::sRGBRendering ? static_cast<ExposureMode>(value) : ExposureMode::Legacy);

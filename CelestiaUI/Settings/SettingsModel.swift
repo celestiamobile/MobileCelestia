@@ -1579,6 +1579,12 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
                 ])
             ),
             SettingItem(
+                name: CelestiaString("Bloom Strength", comment: "Output rendering setting"),
+                subtitle: CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", comment: "Bloom strength description"),
+                associatedItem: .slider(item: AssociatedSliderItem(key: "bloomStrength", minValue: 0, maxValue: 1, step: 0.05)),
+                visibilityCondition: srgbEnabled
+            ),
+            SettingItem(
                 name: CelestiaString("Camera Exposure (Experimental)", comment: "Output rendering settings"),
                 associatedItem: .selection(item: AssociatedSelectionSingleItem(key: "exposureMode", options: [
                     .init(name: CelestiaString("Legacy", comment: "Exposure mode"), value: 0),

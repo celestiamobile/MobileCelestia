@@ -188,6 +188,8 @@
 		<real>0.5</real>
 		<key>toneMapping</key>
 		<integer>0</integer>
+		<key>bloomStrength</key>
+		<real>0.0</real>
 		<key>exposureMode</key>
 		<integer>0</integer>
 		<key>cameraExposureEV</key>

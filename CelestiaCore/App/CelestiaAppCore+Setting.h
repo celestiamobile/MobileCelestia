@@ -175,6 +175,7 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 // Output Rendering Settings
 
 @property NSInteger toneMapping;
+@property float bloomStrength;
 @property NSInteger exposureMode;
 @property float cameraExposureEV;
 @property float autoExposureCompensation;
