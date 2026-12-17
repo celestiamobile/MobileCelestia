@@ -115,7 +115,8 @@ NS_SWIFT_NAME(AppCoreDelegate)
 - (void)celestiaAppCoreFatalErrorHappened:(NSString *)error;
 - (void)celestiaAppCoreCursorShapeChanged:(CelestiaCursorShape)shape;
 - (void)celestiaAppCoreWatchedFlagsDidChange:(CelestiaWatcherFlags)changedFlags;
-- (BOOL)celestiaAppCoreRequestSystemAccess;
+- (BOOL)celestiaAppCoreRequestSystemAccessForScript:(NSString *)path
+    NS_SWIFT_NAME(requestSystemAccess(scriptPath:));
 - (void (^ _Nullable)(void))celestiaAppCoreRequestTextForScript:(NSString *)path
                                                          title:(NSString *)title
                                                        message:(NSString *)message

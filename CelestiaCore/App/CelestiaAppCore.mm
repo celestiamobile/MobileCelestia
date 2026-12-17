@@ -235,17 +235,18 @@ private:
         core->setCursorHandler(cursorHandler.get());
         core->setContextMenuHandler(internalContextMenuHandler.get());
 
-        CelestiaCore::ScriptSystemAccessPolicy (^scriptSystemAccessHandler)(void) = ^{
+        CelestiaCore::ScriptSystemAccessPolicy (^scriptSystemAccessHandler)(NSString *) = ^(NSString *path) {
             __strong CelestiaAppCore *core = weakSelf;
             if (core == nil) { return CelestiaCore::ScriptSystemAccessPolicy::Ask; }
             __strong id<CelestiaAppCoreDelegate> delegate = [core delegate];
             if (delegate == nil) { return CelestiaCore::ScriptSystemAccessPolicy::Ask; }
 
-            return [delegate celestiaAppCoreRequestSystemAccess] ? CelestiaCore::ScriptSystemAccessPolicy::Allow : CelestiaCore::ScriptSystemAccessPolicy::Deny;
+            return [delegate celestiaAppCoreRequestSystemAccessForScript:path] ? CelestiaCore::ScriptSystemAccessPolicy::Allow : CelestiaCore::ScriptSystemAccessPolicy::Deny;
         };
-        core->setScriptSystemAccessHandler([scriptSystemAccessHandler](const std::string&) {
+        core->setScriptSystemAccessHandler([scriptSystemAccessHandler](const std::string& scriptPath) {
             @autoreleasepool {
-                return scriptSystemAccessHandler();
+                NSString *path = copyText(scriptPath);
+                return path ? scriptSystemAccessHandler(path) : CelestiaCore::ScriptSystemAccessPolicy::Deny;
             }
         });
     }

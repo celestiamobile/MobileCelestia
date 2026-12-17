@@ -1642,7 +1642,7 @@ extension CelestiaInteractionController: AppCoreDelegate {
             self.showError(CelestiaString("Fatal Error", comment: "Error for fatal error alert title"), detail: error)
         }
     }
-    nonisolated func celestiaAppCoreRequestSystemAccess() -> Bool {
+    nonisolated func requestSystemAccess(scriptPath: String) -> Bool {
         class SystemAccessRequestResult: @unchecked Sendable {
             var granted: Bool
 
@@ -1655,9 +1655,10 @@ extension CelestiaInteractionController: AppCoreDelegate {
         let dispatchGroup = DispatchGroup()
         dispatchGroup.enter()
         Task { @MainActor in
+            let warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access")
             self.showOption(
                 CelestiaString("Script System Access", comment: "Alert title for scripts requesting system access"),
-                message: CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access")
+                message: [scriptPath, warning].filter { !$0.isEmpty }.joined(separator: "\n\n")
             ) { granted in
                 result.granted = granted
                 dispatchGroup.leave()
