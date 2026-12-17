@@ -22,6 +22,6 @@ LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks @loader_pa
 PRODUCT_BUNDLE_IDENTIFIER = space.celestia.CelestiaCore
 PRODUCT_NAME = $(TARGET_NAME:c99extidentifier)
 
-SYSTEM_HEADER_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/CelestiaCore $(PROJECT_DIR)/../Celestia/src
+SYSTEM_HEADER_SEARCH_PATHS = $(inherited) $(PROJECT_DIR)/CelestiaCore $(PROJECT_DIR)/../Celestia/src $(PROJECT_DIR)/../Celestia/thirdparty/cgltf
 
 STRIP_INSTALLED_PRODUCT = NO
