@@ -9,7 +9,6 @@
 
 #include <cmath>
 #include <celengine/body.h>
-#include <celengine/glsupport.h>
 #include <celengine/location.h>
 #include <celutil/flag.h>
 
@@ -299,7 +298,7 @@ FEATUREMETHODS(Other)
 
 - (NSInteger)exposureMode { return static_cast<NSInteger>(core->getRenderer()->getExposureMode()); }
 - (void)setExposureMode:(NSInteger)value {
-    core->getRenderer()->setExposureMode(celestia::gl::sRGBRendering ? static_cast<ExposureMode>(value) : ExposureMode::Legacy);
+    core->getRenderer()->setExposureMode(static_cast<ExposureMode>(value));
 }
 - (float)cameraExposureEV { return std::log2(core->getRenderer()->getCameraExposure()); }
 - (void)setCameraExposureEV:(float)value { core->getRenderer()->setCameraExposure(std::exp2(value)); }

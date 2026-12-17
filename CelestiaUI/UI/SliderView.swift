@@ -11,11 +11,13 @@ import UIKit
 
 public struct SliderConfiguration: UIContentConfiguration {
     public var listContent: UIListContentConfiguration
+    public var caption: String?
     public var value: Double
     public var valueChanged: (Double) -> Void
 
-    public init(listContent: UIListContentConfiguration, value: Double, valueChanged: @escaping (Double) -> Void) {
+    public init(listContent: UIListContentConfiguration, caption: String? = nil, value: Double, valueChanged: @escaping (Double) -> Void) {
         self.listContent = listContent
+        self.caption = caption
         self.value = value
         self.valueChanged = valueChanged
     }
@@ -33,7 +35,8 @@ public class SliderView: UIView, UIContentView {
     private var currentConfiguration: SliderConfiguration!
 
     private let listContentView: UIListContentView
-    private lazy var bottomContainer = UIView()
+    private let captionView = UIListContentView(configuration: .celestiaCell())
+    private let bottomContainer = UIStackView()
     private lazy var slider = UISlider()
 
     public var configuration: UIContentConfiguration {
@@ -63,25 +66,25 @@ public class SliderView: UIView, UIContentView {
     }
 
     private func setUp() {
+        preservesSuperviewLayoutMargins = true
         addSubview(listContentView)
+        listContentView.preservesSuperviewLayoutMargins = true
         listContentView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(bottomContainer)
         bottomContainer.translatesAutoresizingMaskIntoConstraints = false
-        bottomContainer.addSubview(slider)
-        slider.translatesAutoresizingMaskIntoConstraints = false
+        bottomContainer.axis = .vertical
+        bottomContainer.spacing = GlobalConstants.listItemMediumMarginVertical
+        bottomContainer.addArrangedSubview(slider)
+        bottomContainer.addArrangedSubview(captionView)
 
         NSLayoutConstraint.activate([
             listContentView.leadingAnchor.constraint(equalTo: leadingAnchor),
             listContentView.topAnchor.constraint(equalTo: topAnchor),
             listContentView.trailingAnchor.constraint(equalTo: trailingAnchor),
             bottomContainer.topAnchor.constraint(equalTo: listContentView.bottomAnchor),
-            bottomContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
-            bottomContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
-            bottomContainer.bottomAnchor.constraint(equalTo: bottomAnchor),
-            slider.leadingAnchor.constraint(equalTo: bottomContainer.leadingAnchor, constant: GlobalConstants.listItemMediumMarginHorizontal),
-            slider.trailingAnchor.constraint(equalTo: bottomContainer.trailingAnchor, constant: -GlobalConstants.listItemMediumMarginHorizontal),
-            slider.topAnchor.constraint(equalTo: bottomContainer.topAnchor),
-            slider.bottomAnchor.constraint(equalTo: bottomContainer.bottomAnchor, constant: -GlobalConstants.listItemMediumMarginVertical),
+            bottomContainer.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+            bottomContainer.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+            bottomContainer.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -GlobalConstants.listItemMediumMarginVertical),
         ])
         slider.minimumValue = 0
         slider.maximumValue = 100
@@ -92,7 +95,14 @@ public class SliderView: UIView, UIContentView {
 
     private func apply(configuration: SliderConfiguration) {
         currentConfiguration = configuration
+        directionalLayoutMargins = configuration.listContent.directionalLayoutMargins
         listContentView.configuration = configuration.listContent
+        var caption = UIListContentConfiguration.celestiaCell()
+        caption.directionalLayoutMargins = .zero
+        caption.axesPreservingSuperviewLayoutMargins = []
+        caption.secondaryText = configuration.caption
+        captionView.configuration = caption
+        captionView.isHidden = configuration.caption == nil
         slider.value = Float(configuration.value) * 100
     }
 

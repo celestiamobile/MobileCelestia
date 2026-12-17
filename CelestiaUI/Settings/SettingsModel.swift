@@ -58,7 +58,6 @@ public struct SettingItem: Sendable {
 }
 
 public indirect enum SettingVisibilityCondition: Sendable {
-    case preferenceBoolean(key: UserDefaultsKey, equals: Bool, defaultValue: Bool)
     case coreInteger(key: String, equals: Int)
     case all([SettingVisibilityCondition])
     case any([SettingVisibilityCondition])
@@ -1533,16 +1532,9 @@ public func miscSettings() -> SettingSection {
 }
 
 public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = []) -> SettingItem {
-    let srgbEnabled = SettingVisibilityCondition.preferenceBoolean(key: .srgbRendering, equals: true, defaultValue: false)
-    let autoExposure = SettingVisibilityCondition.all([srgbEnabled, .coreInteger(key: "exposureMode", equals: 2)])
+    let autoExposure = SettingVisibilityCondition.coreInteger(key: "exposureMode", equals: 2)
     let sections = [
         AssociatedCommonItem.Section(header: nil, rows: [
-            SettingItem(
-                name: CelestiaString("sRGB Rendering", comment: ""),
-                associatedItem: .prefSwitch(
-                    item: AssociatedPreferenceSwitchItem(key: .srgbRendering, defaultOn: false)
-                )
-            ),
             SettingItem(
                 name: CelestiaString("Tone Mapping", comment: "Tone mapping setting"),
                 associatedItem: .selection(
@@ -1556,8 +1548,7 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
                         ],
                         defaultOption: 0
                     )
-                ),
-                visibilityCondition: srgbEnabled
+                )
             ),
             SettingItem(
                 name: CelestiaString("Exposure", comment: "Output rendering setting"),
@@ -1569,35 +1560,34 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
                         isLogarithmic: true
                     )
                 ),
-                visibilityCondition: .all([
-                    srgbEnabled,
-                    .any([
-                        .coreInteger(key: "toneMapping", equals: 1),
-                        .coreInteger(key: "toneMapping", equals: 2),
-                        .coreInteger(key: "toneMapping", equals: 3),
-                    ]),
+                visibilityCondition: .any([
+                    .coreInteger(key: "toneMapping", equals: 1),
+                    .coreInteger(key: "toneMapping", equals: 2),
+                    .coreInteger(key: "toneMapping", equals: 3),
                 ])
             ),
+        ], footer: nil),
+        AssociatedCommonItem.Section(header: nil, rows: [
             SettingItem(
                 name: CelestiaString("Bloom Strength", comment: "Output rendering setting"),
                 subtitle: CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", comment: "Bloom strength description"),
-                associatedItem: .slider(item: AssociatedSliderItem(key: "bloomStrength", minValue: 0, maxValue: 1, step: 0.05)),
-                visibilityCondition: srgbEnabled
+                associatedItem: .slider(item: AssociatedSliderItem(key: "bloomStrength", minValue: 0, maxValue: 1, step: 0.05))
             ),
+        ], footer: nil),
+        AssociatedCommonItem.Section(header: CelestiaString("Camera Exposure (Experimental)", comment: "Output rendering settings"), rows: [
             SettingItem(
-                name: CelestiaString("Camera Exposure (Experimental)", comment: "Output rendering settings"),
+                name: CelestiaString("Exposure Mode", comment: "Camera exposure setting"),
                 associatedItem: .selection(item: AssociatedSelectionSingleItem(key: "exposureMode", options: [
                     .init(name: CelestiaString("Legacy", comment: "Exposure mode"), value: 0),
                     .init(name: CelestiaString("Manual", comment: "Exposure mode"), value: 1),
                     .init(name: CelestiaString("Auto", comment: "Exposure mode"), value: 2),
-                ], defaultOption: 0)),
-                visibilityCondition: srgbEnabled
+                ], defaultOption: 0))
             ),
             SettingItem(
                 name: CelestiaString("Camera Exposure (EV)", comment: "Camera exposure setting"),
                 subtitle: CelestiaString("Set exposure for the entire scene. Each increase of 1 EV doubles the exposure.", comment: "Manual exposure description"),
                 associatedItem: .slider(item: AssociatedSliderItem(key: "cameraExposureEV", minValue: -40, maxValue: 40, step: 0.5)),
-                visibilityCondition: .all([srgbEnabled, .coreInteger(key: "exposureMode", equals: 1)])
+                visibilityCondition: .coreInteger(key: "exposureMode", equals: 1)
             ),
             SettingItem(
                 name: CelestiaString("Exposure Compensation (EV)", comment: "Camera exposure setting"),
@@ -1613,7 +1603,7 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
                 )),
                 visibilityCondition: autoExposure
             ),
-        ], footer: CelestiaString("Changes to sRGB rendering take effect after a restart.", comment: "Output rendering settings footnote")),
+        ], footer: nil),
     ] + extraSections
     return SettingItem(
         name: CelestiaString("Output", comment: "Output rendering settings"),

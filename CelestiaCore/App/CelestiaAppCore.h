@@ -156,7 +156,7 @@ NS_SWIFT_NAME(AppCore)
 
 - (BOOL)startSimulationWithConfigFileName:(nullable NSString *)configFileName extraDirectories:(nullable NSArray<NSString *> *)extraDirectories luaHooks:(nullable NSArray<NSString *> *)luaHooks progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter NS_SWIFT_NAME(startSimulation(configFileName:extraDirectories:luaHooks:progress:));
 
-- (BOOL)startRendererWithSRGBRendering:(BOOL)srgbRendering shadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples systemFonts:(BOOL)systemFonts NS_SWIFT_NAME(startRenderer(srgbRendering:shadowMapSize:samples:systemFonts:));
+- (BOOL)startRendererWithShadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples systemFonts:(BOOL)systemFonts NS_SWIFT_NAME(startRenderer(shadowMapSize:samples:systemFonts:));
 
 - (void)setStartURL:(nullable NSString *)startURL;
 - (void)start;

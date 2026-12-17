@@ -93,9 +93,6 @@ extension SettingCommonViewController {
 
     private func isSatisfied(_ condition: SettingVisibilityCondition) -> Bool {
         switch condition {
-        case let .preferenceBoolean(key, expectedValue, defaultValue):
-            let value: Bool = userDefaults[key] ?? defaultValue
-            return value == expectedValue
         case let .coreInteger(key, expectedValue):
             return (core.value(forKey: key) as? Int) == expectedValue
         case let .all(conditions):
@@ -114,6 +111,13 @@ extension SettingCommonViewController {
 
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Cell", for: indexPath) as! SelectableListCell
 
+        func sliderConfiguration(value: Double, position: Double, onChange: @escaping (Double) -> Void) -> SliderConfiguration {
+            var content = UIListContentConfiguration.celestiaValueCell()
+            content.text = row.name
+            content.secondaryText = value.formatted(.number.precision(.fractionLength(0...2)))
+            return SliderConfiguration(listContent: content, caption: row.subtitle, value: position, valueChanged: onChange)
+        }
+
         let configuration: any UIContentConfiguration
         var accessories: [UICellAccessory] = []
         var selectable = false
@@ -123,14 +127,7 @@ extension SettingCommonViewController {
             let minValue = item.minValue
             let isLogarithmic = item.isLogarithmic
             let key = item.key
-            var listConfiguration = UIListContentConfiguration.celestiaCell()
-            listConfiguration.text = row.name
-            listConfiguration.secondaryText = row.subtitle
             let rawValue = core.value(forKey: key) as! Double
-            if item.step != nil {
-                let formattedValue = rawValue.formatted(.number.precision(.fractionLength(0...2)))
-                listConfiguration.text = "\(row.name): \(formattedValue)"
-            }
             let value: Double
             if isLogarithmic {
                 let logMin = log(minValue)
@@ -140,10 +137,7 @@ extension SettingCommonViewController {
             } else {
                 value = (rawValue - minValue) / (maxValue - minValue)
             }
-            configuration = SliderConfiguration(
-                listContent: listConfiguration,
-                value: value
-            ) { [weak self, weak cell] newValue in
+            configuration = sliderConfiguration(value: rawValue, position: value) { [weak self, weak cell] newValue in
                 guard let self = self else { return }
                 let transformed: Double
                 if isLogarithmic {
@@ -160,7 +154,7 @@ extension SettingCommonViewController {
                         $0.setValue(transformed, forKey: key)
                     }
                     self.userDefaults.set(transformed, forKey: key)
-                    if item.step != nil, let cell, self.collectionView.indexPath(for: cell) == indexPath {
+                    if let cell, self.collectionView.indexPath(for: cell) == indexPath {
                         self.collectionView.reconfigureItems(at: [indexPath])
                     }
                 }
@@ -270,18 +264,15 @@ extension SettingCommonViewController {
         case let .prefSlider(item):
             let maxValue = item.maxValue
             let minValue = item.minValue
-            var listConfiguration = UIListContentConfiguration.celestiaCell()
-            listConfiguration.text = row.name
-            listConfiguration.secondaryText = row.subtitle
             let currentValue = self.userDefaults[item.key] ?? item.defaultValue
             let value = (currentValue - minValue) / (maxValue - minValue)
-            configuration = SliderConfiguration(
-                listContent: listConfiguration,
-                value: value
-            ) { [weak self] newValue in
+            configuration = sliderConfiguration(value: currentValue, position: value) { [weak self, weak cell] newValue in
                 guard let self = self else { return }
                 let transformed = newValue * (maxValue - minValue) + minValue
                 self.userDefaults[item.key] = transformed
+                if let cell, self.collectionView.indexPath(for: cell) == indexPath {
+                    self.collectionView.reconfigureItems(at: [indexPath])
+                }
             }
         case .prefReset:
             var cellConfiguration = UIListContentConfiguration.celestiaCell()

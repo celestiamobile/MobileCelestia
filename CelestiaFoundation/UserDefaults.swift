@@ -61,7 +61,6 @@ public enum UserDefaultsKey: String, Sendable {
     #endif
     case msaa
     case presentationMSAA
-    case srgbRendering
     case shadowMapSize
     #if !os(visionOS)
     case toolbarItems
