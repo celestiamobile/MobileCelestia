@@ -1,3 +1,12 @@
+diff --git a/CelestiaCore/App/CelestiaAppCore.mm b/CelestiaCore/App/CelestiaAppCore.mm
+index 42c3eb6..838df90 100644
+--- a/CelestiaCore/App/CelestiaAppCore.mm
++++ b/CelestiaCore/App/CelestiaAppCore.mm
+@@ -178,3 +178,4 @@
+ + (BOOL)initGL {
++    celestia::gl::expandRGB8ToRGBA8 = true;
+     return static_cast<BOOL>(celestia::gl::init());
+ }
 diff --git a/CelestiaCore/Configurations/Debug.xcconfig b/CelestiaCore/Configurations/Debug.xcconfig
 index e5c44fe..9a7fb84 100644
 --- a/CelestiaCore/Configurations/Debug.xcconfig
