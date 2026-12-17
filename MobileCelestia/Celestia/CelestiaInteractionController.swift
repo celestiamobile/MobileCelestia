@@ -1607,9 +1607,75 @@ extension UIPanGestureRecognizer {
     }
 }
 
+@MainActor
+private final class ScriptPrompt<Value>: NSObject {
+    private let cancelled: Value
+    private var completion: ((Value) -> Void)?
+    private var dismiss: (() -> Void)?
+
+    init(scene: UIWindowScene, cancelled: Value, completion: @escaping (Value) -> Void) {
+        self.cancelled = cancelled
+        self.completion = completion
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(sceneDisconnected(_:)), name: UIScene.didDisconnectNotification, object: scene)
+    }
+
+    isolated deinit {
+        // UIKit can release the alert without invoking either action.
+        completion?(cancelled)
+    }
+
+    func track(_ alert: UIAlertController) {
+        guard alert.presentingViewController != nil else {
+            finish(cancelled)
+            return
+        }
+        dismiss = { [weak alert] in
+            guard let alert else { return }
+            if alert.isBeingPresented, let transition = alert.transitionCoordinator,
+               transition.animate(alongsideTransition: nil, completion: { _ in
+                   alert.dismiss(animated: false)
+               }) {
+                return
+            }
+            alert.dismiss(animated: false)
+        }
+    }
+
+    #if targetEnvironment(macCatalyst)
+    func trackSheet(_ sheet: NSObject) {
+        dismiss = { [weak sheet] in
+            if let sheet { MacBridge.dismissTextInputSheet(sheet) }
+        }
+    }
+    #endif
+
+    @objc private func sceneDisconnected(_ notification: Notification) {
+        cancel()
+    }
+
+    func cancel() {
+        let dismiss = self.dismiss
+        finish(cancelled)
+        dismiss?()
+    }
+
+    func finish(_ value: Value) {
+        let callback = completion
+        completion = nil
+        dismiss = nil
+        callback?(value)
+    }
+}
+
 extension CelestiaInteractionController: AppCoreDelegate {
     func requestText(scriptPath: String, title: String, message: String, placeholder: String, initial: String, completion: @escaping (String?) -> Void) -> (() -> Void)? {
-        guard let window = viewIfLoaded?.window else { return nil }
+        guard let window = viewIfLoaded?.window, let scene = window.windowScene,
+              scene.activationState != .unattached else {
+            completion(nil)
+            return nil
+        }
+        let prompt = ScriptPrompt<String?>(scene: scene, cancelled: nil, completion: completion)
         let heading = CelestiaString("Script Input", comment: "Alert title for script text requests")
         let detail = [scriptPath, title, message].filter { !$0.isEmpty }.joined(separator: "\n\n")
         #if targetEnvironment(macCatalyst)
@@ -1617,24 +1683,19 @@ extension CelestiaInteractionController: AppCoreDelegate {
             let sheet = MacBridge.showTextInputSheetForWindow(
                 nativeWindow, title: heading, message: detail, text: initial, placeholder: placeholder,
                 okButtonTitle: CelestiaString("OK", comment: ""), cancelButtonTitle: CelestiaString("Cancel", comment: ""),
-                completion: completion
+                completion: prompt.finish
             )
-            return { [weak sheet] in
-                if let sheet { MacBridge.dismissTextInputSheet(sheet) }
-            }
+            prompt.trackSheet(sheet)
+            return { [weak prompt] in prompt?.cancel() }
         }
         #endif
-        guard let presenter = window.rootViewController else { return nil }
-        let alert = presenter.showTextInput(heading, message: detail, text: initial, placeholder: placeholder, completion: completion)
-        return { [weak alert] in
-            if let alert, alert.isBeingPresented, let transition = alert.transitionCoordinator,
-               transition.animate(alongsideTransition: nil, completion: { _ in
-                   alert.dismiss(animated: false)
-               }) {
-                return
-            }
-            alert?.dismiss(animated: false)
+        guard let presenter = window.rootViewController else {
+            prompt.cancel()
+            return nil
         }
+        let alert = presenter.showTextInput(heading, message: detail, text: initial, placeholder: placeholder, completion: prompt.finish)
+        prompt.track(alert)
+        return { [weak prompt] in prompt?.cancel() }
     }
 
     nonisolated func celestiaAppCoreFatalErrorHappened(_ error: String) {
@@ -1643,6 +1704,7 @@ extension CelestiaInteractionController: AppCoreDelegate {
         }
     }
     nonisolated func requestSystemAccess(scriptPath: String) -> Bool {
+        guard !Thread.isMainThread else { return false }
         class SystemAccessRequestResult: @unchecked Sendable {
             var granted: Bool
 
@@ -1654,15 +1716,23 @@ extension CelestiaInteractionController: AppCoreDelegate {
         let result = SystemAccessRequestResult(granted: false)
         let dispatchGroup = DispatchGroup()
         dispatchGroup.enter()
-        Task { @MainActor in
-            let warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access")
-            self.showOption(
-                CelestiaString("Script System Access", comment: "Alert title for scripts requesting system access"),
-                message: [scriptPath, warning].filter { !$0.isEmpty }.joined(separator: "\n\n")
-            ) { granted in
+        Task { @MainActor [weak self] in
+            guard let window = self?.viewIfLoaded?.window, let scene = window.windowScene,
+                  scene.activationState != .unattached, let presenter = window.rootViewController else {
+                dispatchGroup.leave()
+                return
+            }
+            let prompt = ScriptPrompt(scene: scene, cancelled: false) { granted in
                 result.granted = granted
                 dispatchGroup.leave()
             }
+            let warning = CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access")
+            let alert = presenter.showOption(
+                CelestiaString("Script System Access", comment: "Alert title for scripts requesting system access"),
+                message: [scriptPath, warning].filter { !$0.isEmpty }.joined(separator: "\n\n"),
+                completion: prompt.finish
+            )
+            prompt.track(alert)
         }
         dispatchGroup.wait()
         return result.granted
