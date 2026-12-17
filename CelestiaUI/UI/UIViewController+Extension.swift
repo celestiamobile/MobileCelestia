@@ -497,7 +497,7 @@ public extension UIViewController {
         }
     }
 
-    func showTextInput(_ title: String, message: String? = nil, text: String? = nil, placeholder: String? = nil, keyboardType: UIKeyboardType = .default, source: PopoverSource? = nil, completion: ((String?) -> Void)? = nil) {
+    @discardableResult func showTextInput(_ title: String, message: String? = nil, text: String? = nil, placeholder: String? = nil, keyboardType: UIKeyboardType = .default, source: PopoverSource? = nil, completion: ((String?) -> Void)? = nil) -> UIAlertController {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         let confirmAction = UIAlertAction(title: CelestiaString("OK", comment: ""), style: .default, handler: { [unowned alert] (_) in
             completion?(alert.textFields?.first?.text ?? "")
@@ -514,6 +514,7 @@ public extension UIViewController {
         }))
         alert.preferredAction = confirmAction
         presentAlert(alert, source: source)
+        return alert
     }
 
     func getDateInput(_ title: String, format: String, source: PopoverSource? = nil) async -> Date? {

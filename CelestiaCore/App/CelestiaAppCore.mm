@@ -28,9 +28,87 @@
 #include <celestia/configfile.h>
 #include <celestia/progressnotifier.h>
 #include <celestia/celestiastate.h>
+#include <celscript/common/textrequest.h>
 #include <unicode/uloc.h>
 
+#include <atomic>
+#include <future>
 #include <memory>
+
+namespace {
+using namespace celestia::scripts;
+
+NSString *copyText(std::string_view text)
+{
+    if (text.empty()) return @"";
+    return [[NSString alloc] initWithBytes:text.data() length:text.size() encoding:NSUTF8StringEncoding];
+}
+
+class ScriptTextRequest final : public TextRequest
+{
+    struct Presentation {
+        std::atomic_bool closed{false};
+        void (^dismiss)(void) = nil; // Main queue only.
+    };
+
+    std::shared_ptr<Presentation> presentation = std::make_shared<Presentation>();
+    std::future<TextResponse> response;
+
+public:
+    ScriptTextRequest(CelestiaAppCore *app, const TextRequestOptions& options)
+    {
+        NSString *path = copyText(options.scriptPath);
+        NSString *title = copyText(options.title);
+        NSString *message = copyText(options.message);
+        NSString *placeholder = copyText(options.placeholder);
+        NSString *initial = copyText(options.initial);
+        __weak CelestiaAppCore *weakApp = app;
+        auto state = presentation;
+        auto result = std::make_shared<std::promise<TextResponse>>();
+        response = result->get_future();
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (state->closed || !path || !title || !message || !placeholder || !initial) return;
+            state->dismiss = [weakApp.delegate celestiaAppCoreRequestTextForScript:path
+                                                                             title:title
+                                                                           message:message
+                                                                       placeholder:placeholder
+                                                                           initial:initial
+                                                                        completion:^(NSString *text) {
+                if (state->closed.exchange(true)) return;
+                state->dismiss = nil;
+                if (!text)
+                    result->set_value(TextRequestError::Cancelled);
+                else if (const char *bytes = text.UTF8String)
+                    result->set_value(std::string(bytes, [text lengthOfBytesUsingEncoding:NSUTF8StringEncoding]));
+                else
+                    result->set_value(TextRequestError::Failed);
+            }];
+        });
+    }
+
+    ~ScriptTextRequest() override
+    {
+        auto state = presentation;
+        if (state->closed.exchange(true)) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (state->dismiss) state->dismiss();
+            state->dismiss = nil;
+        });
+    }
+
+    std::optional<TextResponse> takeResponse() override
+    {
+        if (!response.valid() || response.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+            return std::nullopt;
+        try {
+            return response.get();
+        } catch (const std::future_error&) {
+            // No presenter, or the UI disappeared without invoking completion.
+            return TextRequestError::Failed;
+        }
+    }
+};
+}
 
 class AppCoreProgressWatcher: public ProgressNotifier
 {
@@ -135,6 +213,9 @@ private:
         });
         core->setHttpRequestHandler(CelestiaCreateScriptHTTPRequest);
         __weak CelestiaAppCore *weakSelf = self;
+        core->setTextRequestHandler([weakSelf](const celestia::scripts::TextRequestOptions& options) {
+            return std::make_unique<ScriptTextRequest>(weakSelf, options);
+        });
         alerter = std::make_unique<AppCoreAlerter>(^(NSString *error) {
             [[weakSelf delegate] celestiaAppCoreFatalErrorHappened:error];
         });
@@ -428,6 +509,7 @@ private:
     core->setAlerter(nullptr);
     core->setCursorHandler(nullptr);
     core->setContextMenuHandler(nullptr);
+    core->setTextRequestHandler(nullptr);
     core->setScriptSystemAccessHandler(std::nullopt);
     core->setLuaTouchRegionsChangedHandler(nullptr);
     delete core;

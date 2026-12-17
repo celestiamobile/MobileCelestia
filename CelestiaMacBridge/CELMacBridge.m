@@ -73,7 +73,7 @@
     [window setRestorable:NO];
 }
 
-+ (void)showTextInputSheetForWindow:(NSWindow *)window title:(NSString *)title message:(nullable NSString *)message text:(nullable NSString *)text placeholder:(nullable NSString *)placeholder okButtonTitle:(NSString *)okButtonTitle cancelButtonTitle:(NSString *)cancelButtonTitle completionHandler:(void (^)(NSString * _Nullable))completionHandler {
++ (NSWindow *)showTextInputSheetForWindow:(NSWindow *)window title:(NSString *)title message:(nullable NSString *)message text:(nullable NSString *)text placeholder:(nullable NSString *)placeholder okButtonTitle:(NSString *)okButtonTitle cancelButtonTitle:(NSString *)cancelButtonTitle completionHandler:(void (^)(NSString * _Nullable))completionHandler {
     const CGFloat alertTextInputWidth = 228;
     const CGFloat alertTextInputDefaultHeight = 21;
     NSAlert *alert = [[NSAlert alloc] init];
@@ -95,6 +95,11 @@
             completionHandler(nil);
         }
     }];
+    return alert.window;
+}
+
++ (void)dismissTextInputSheet:(NSWindow *)sheet {
+    [sheet.sheetParent endSheet:sheet returnCode:NSModalResponseCancel];
 }
 
 + (void)addRecentOpenedFile:(NSURL *)url {

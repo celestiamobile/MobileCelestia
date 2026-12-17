@@ -116,6 +116,14 @@ NS_SWIFT_NAME(AppCoreDelegate)
 - (void)celestiaAppCoreCursorShapeChanged:(CelestiaCursorShape)shape;
 - (void)celestiaAppCoreWatchedFlagsDidChange:(CelestiaWatcherFlags)changedFlags;
 - (BOOL)celestiaAppCoreRequestSystemAccess;
+- (void (^ _Nullable)(void))celestiaAppCoreRequestTextForScript:(NSString *)path
+                                                         title:(NSString *)title
+                                                       message:(NSString *)message
+                                                   placeholder:(NSString *)placeholder
+                                                       initial:(NSString *)initial
+                                                    completion:(void (^)(NSString * _Nullable))completion
+    NS_SWIFT_NAME(requestText(scriptPath:title:message:placeholder:initial:completion:))
+    __attribute__((swift_attr("@MainActor")));
 
 @end
 

@@ -1608,6 +1608,35 @@ extension UIPanGestureRecognizer {
 }
 
 extension CelestiaInteractionController: AppCoreDelegate {
+    func requestText(scriptPath: String, title: String, message: String, placeholder: String, initial: String, completion: @escaping (String?) -> Void) -> (() -> Void)? {
+        guard let window = viewIfLoaded?.window else { return nil }
+        let heading = CelestiaString("Script Input", comment: "Alert title for script text requests")
+        let detail = [scriptPath, title, message].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        #if targetEnvironment(macCatalyst)
+        if let nativeWindow = window.nsWindow {
+            let sheet = MacBridge.showTextInputSheetForWindow(
+                nativeWindow, title: heading, message: detail, text: initial, placeholder: placeholder,
+                okButtonTitle: CelestiaString("OK", comment: ""), cancelButtonTitle: CelestiaString("Cancel", comment: ""),
+                completion: completion
+            )
+            return { [weak sheet] in
+                if let sheet { MacBridge.dismissTextInputSheet(sheet) }
+            }
+        }
+        #endif
+        guard let presenter = window.rootViewController else { return nil }
+        let alert = presenter.showTextInput(heading, message: detail, text: initial, placeholder: placeholder, completion: completion)
+        return { [weak alert] in
+            if let alert, alert.isBeingPresented, let transition = alert.transitionCoordinator,
+               transition.animate(alongsideTransition: nil, completion: { _ in
+                   alert.dismiss(animated: false)
+               }) {
+                return
+            }
+            alert?.dismiss(animated: false)
+        }
+    }
+
     nonisolated func celestiaAppCoreFatalErrorHappened(_ error: String) {
         Task { @MainActor in
             self.showError(CelestiaString("Fatal Error", comment: "Error for fatal error alert title"), detail: error)

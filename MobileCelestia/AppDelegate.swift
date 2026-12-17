@@ -716,15 +716,19 @@ class MacBridge {
         clazz.perform(NSSelectorFromString("disableRestorationForNSWindow:"), with: nsWindow)
     }
 
-    static func showTextInputSheetForWindow(_ window: NSObject, title: String, message: String? = nil, text: String? = nil, placeholder: String? = nil, okButtonTitle: String, cancelButtonTitle: String, completion: @escaping (String?) -> Void) {
+    @discardableResult static func showTextInputSheetForWindow(_ window: NSObject, title: String, message: String? = nil, text: String? = nil, placeholder: String? = nil, okButtonTitle: String, cancelButtonTitle: String, completion: @escaping (String?) -> Void) -> NSObject {
         typealias ShowTextInputMethod = @convention(c)
-        (NSObject.Type, Selector, NSObject, NSString, NSString?, NSString?, NSString?, NSString, NSString, @escaping (NSString?) -> Void) -> Void
+        (NSObject.Type, Selector, NSObject, NSString, NSString?, NSString?, NSString?, NSString, NSString, @escaping (NSString?) -> Void) -> Unmanaged<NSObject>
         let selector = NSSelectorFromString("showTextInputSheetForWindow:title:message:text:placeholder:okButtonTitle:cancelButtonTitle:completionHandler:")
         let methodIMP = clazz.method(for: selector)
         let method = unsafeBitCast(methodIMP, to: ShowTextInputMethod.self)
-        method(clazz, selector, window, title as NSString, message as NSString?, text as NSString?, placeholder as NSString?, okButtonTitle as NSString, cancelButtonTitle as NSString, { result in
+        return method(clazz, selector, window, title as NSString, message as NSString?, text as NSString?, placeholder as NSString?, okButtonTitle as NSString, cancelButtonTitle as NSString, { result in
             completion(result as String?)
-        })
+        }).takeUnretainedValue()
+    }
+
+    static func dismissTextInputSheet(_ sheet: NSObject) {
+        clazz.perform(NSSelectorFromString("dismissTextInputSheet:"), with: sheet)
     }
 
     static func addRecentURL(_ url: URL) {
