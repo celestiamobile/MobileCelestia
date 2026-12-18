@@ -12,6 +12,48 @@ import XCTest
 
 class CelestiaMobileTests: XCTestCase {
 
+    func testDistributionUsesBuildConfigurationAndOptionalStorefrontRegion() {
+        switch AppDistribution.base {
+        case "appStore":
+            XCTAssertEqual(AppDistribution.value(regionCode: nil), "appStore")
+            XCTAssertEqual(AppDistribution.value(regionCode: "USA"), "appStore.USA")
+            XCTAssertEqual(AppDistribution.value(regionCode: "GBR"), "appStore.GBR")
+            for region in ["", "US", "usa", "U1A"] {
+                XCTAssertEqual(AppDistribution.value(regionCode: region), "appStore")
+            }
+        case "sideload":
+            XCTAssertEqual(AppDistribution.value(regionCode: nil), "sideload")
+            XCTAssertEqual(AppDistribution.value(regionCode: "USA"), "sideload")
+        default:
+            XCTFail("Unexpected build distribution: \(AppDistribution.base)")
+        }
+    }
+
+    @MainActor
+    func testInAppURLsIncludeDistributionWithoutChangingShareURLs() {
+        for url in [
+            URL.fromGuide(guideItemID: "test", language: "en"),
+            URL.fromGuideShort(path: "/help/welcome", language: "en"),
+            URL.fromAddon(addonItemID: "test", language: "en"),
+        ] {
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+            XCTAssertEqual(
+                components.queryItems?.first(where: { $0.name == "distribution" })?.value,
+                AppDistribution.base)
+            let updated = URLComponents(
+                url: url.withDistribution("appStore.USA"), resolvingAgainstBaseURL: false)!
+            XCTAssertEqual(
+                updated.queryItems?.filter { $0.name == "distribution" }.map(\.value),
+                ["appStore.USA"])
+            XCTAssertEqual(
+                updated.queryItems?.first(where: { $0.name == "lang" })?.value, "en")
+        }
+        let shareURL = URL.fromAddonForSharing(addonItemID: "test", language: "en")
+        XCTAssertEqual(shareURL.withDistribution("appStore.USA"), shareURL)
+        let externalURL = URL(string: "https://example.com/?platform=ios")!
+        XCTAssertEqual(externalURL.withDistribution("appStore.USA"), externalURL)
+    }
+
     @MainActor
     func testUpdatesPreserveGeneratedPathsButUninstallRemovesThem() throws {
         let fm = FileManager.default

@@ -82,6 +82,7 @@ private extension URL {
         queryItems.append(contentsOf: [
             URLQueryItem(name: "lang", value: AppCore.language),
             URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "distribution", value: AppDistribution.base),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
             URLQueryItem(name: "transparentBackground", value: "true"),
         ])

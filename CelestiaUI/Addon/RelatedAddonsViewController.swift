@@ -74,6 +74,7 @@ private extension URL {
             URLQueryItem(name: "objectPath", value: objectPath),
             URLQueryItem(name: "lang", value: AppCore.language),
             URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "distribution", value: AppDistribution.base),
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ])

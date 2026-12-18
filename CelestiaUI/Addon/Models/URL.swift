@@ -13,6 +13,19 @@ import Foundation
 public extension URL {
     static let apiPrefixURL = URL(string: "https://celestia.mobi/api/2")!
 
+    internal func withDistribution(_ distribution: String) -> URL {
+        guard scheme == "https", host == "celestia.mobi",
+              var components = URLComponents(url: self, resolvingAgainstBaseURL: false),
+              components.queryItems?.contains(where: { $0.name == "platform" }) == true else {
+            return self
+        }
+        var queryItems = components.queryItems ?? []
+        queryItems.removeAll { $0.name == "distribution" }
+        queryItems.append(URLQueryItem(name: "distribution", value: distribution))
+        components.queryItems = queryItems
+        return components.url!
+    }
+
     @MainActor
     static func fromGuide(guideItemID: String, language: String, shareable: Bool? = nil, subscriptionManager: SubscriptionManager? = nil, collapseTitle: Bool = false) -> URL {
         let baseURL = "https://celestia.mobi/resources/guide"
@@ -30,6 +43,7 @@ public extension URL {
             URLQueryItem(name: "guide", value: guideItemID),
             URLQueryItem(name: "lang", value: language),
             URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "distribution", value: AppDistribution.base),
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
@@ -71,6 +85,7 @@ public extension URL {
         var queryItems = [
             URLQueryItem(name: "lang", value: language),
             URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "distribution", value: AppDistribution.base),
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),
         ]
@@ -100,6 +115,7 @@ public extension URL {
             URLQueryItem(name: "item", value: addonItemID),
             URLQueryItem(name: "lang", value: language),
             URLQueryItem(name: "platform", value: platform),
+            URLQueryItem(name: "distribution", value: AppDistribution.base),
             URLQueryItem(name: "titleVisibility", value: "collapsed"),
             URLQueryItem(name: "transparentBackground", value: "true"),
             URLQueryItem(name: "api", value: String(AppCore.apiVersion())),

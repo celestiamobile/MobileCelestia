@@ -67,7 +67,8 @@ final class RequestHandlerImpl: RequestHandler {
         let platform = "ios"
 #endif
 #endif
-        return try await AsyncJSONRequestHandler.get(url: URL.latestGuideMetadata.absoluteString, parameters: ["lang": language, "type": "news", "platform": platform], httpClient: URLSession.shared)
+        let distribution = await AppDistribution.current
+        return try await AsyncJSONRequestHandler.get(url: URL.latestGuideMetadata.absoluteString, parameters: ["lang": language, "type": "news", "platform": platform, "distribution": distribution], httpClient: URLSession.shared)
     }
 
     private struct UpdateRequest: Encodable {
@@ -83,6 +84,7 @@ final class RequestHandlerImpl: RequestHandler {
     }
 
     func getFeatureFlags(platform: String, language: String, version: String) async throws -> [String: Double] {
-        return try await AsyncJSONRequestHandler.get(url: URL.features.absoluteString, parameters: ["platform": platform, "lang": language, "version": version], httpClient: URLSession.shared)
+        let distribution = await AppDistribution.current
+        return try await AsyncJSONRequestHandler.get(url: URL.features.absoluteString, parameters: ["platform": platform, "lang": language, "version": version, "distribution": distribution], httpClient: URLSession.shared)
     }
 }

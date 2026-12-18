@@ -36,6 +36,7 @@ public class CommonWebViewController: UIViewController {
     }
 
     private var hasLoadedInitialPage = false
+    private var loadTask: Task<Void, Never>?
     private var url: URL
     private let matchingQueryKeys: [String]
     private let contextDirectory: URL?
@@ -114,6 +115,7 @@ public class CommonWebViewController: UIViewController {
     }
 
     deinit {
+        loadTask?.cancel()
         // Maybe no longer needed?
         titleObservation?.invalidate()
         titleObservation = nil
@@ -147,7 +149,7 @@ public class CommonWebViewController: UIViewController {
             hasLoadedInitialPage = true
             webView.frame = view.bounds /// WebView's frame might be not decided yet
             activityIndicator.startAnimating()
-            webView.load(URLRequest(url: url))
+            load(url)
             webView.navigationDelegate = self
             #if DEBUG
             if #available(iOS 16.4, visionOS 1, *) {
@@ -214,7 +216,16 @@ public class CommonWebViewController: UIViewController {
 
     public func reload(_ url: URL) {
         self.url = url
-        webView.load(URLRequest(url: url))
+        load(url)
+    }
+
+    private func load(_ url: URL) {
+        loadTask?.cancel()
+        loadTask = Task { [weak self] in
+            let distribution = await AppDistribution.current
+            guard !Task.isCancelled, let self else { return }
+            webView.load(URLRequest(url: url.withDistribution(distribution)))
+        }
     }
 }
 

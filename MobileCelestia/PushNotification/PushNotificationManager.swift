@@ -115,7 +115,7 @@ final class PushNotificationManager {
             contentTypes: userDefaults.enabledPushContentTypes(),
             api: pushAPIVersion,
             platform: currentPlatform,
-            distribution: nil,
+            distribution: AppDistribution.base,
             lastShownNewsID: userDefaults[.lastNewsID] as String?
         )
         do {
