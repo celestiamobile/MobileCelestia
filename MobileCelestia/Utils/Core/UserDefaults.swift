@@ -14,6 +14,12 @@ extension UserDefaults {
     private var databaseVersion: Int { return 1 }
 
     private func upgrade() {
+        if let fullDPI: Bool = self[.fullDPI] {
+            if object(forKey: UserDefaultsKey.renderingScale.rawValue) == nil {
+                self[.renderingScale] = fullDPI ? 0 : 1
+            }
+            removeObject(forKey: UserDefaultsKey.fullDPI.rawValue)
+        }
         self[.databaseVersion] = databaseVersion
     }
 

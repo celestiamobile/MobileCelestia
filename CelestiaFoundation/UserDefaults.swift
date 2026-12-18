@@ -56,6 +56,7 @@ public enum UserDefaultsKey: String, Sendable {
 
     #if !os(visionOS)
     case fullDPI
+    case renderingScale
     #else
     case foveatedRendering
     #endif

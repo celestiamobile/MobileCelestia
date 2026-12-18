@@ -168,10 +168,14 @@ func mainSetting(featureFlags: FeatureFlags) -> [SettingSection] {
         rendererSettings(extraItems: [
             rendererQualitySetting(displayItems: [
                 SettingItem(
-                    name: CelestiaString("HiDPI", comment: "HiDPI support in display"),
-                    associatedItem: .prefSwitch(
-                        item: AssociatedPreferenceSwitchItem(key: .fullDPI, defaultOn: true)
-                    )
+                    name: CelestiaString("Rendering Scale", comment: "Resolution scale for rendering"),
+                    associatedItem: .prefSelection(item: AssociatedPreferenceSelectionItem(key: .renderingScale, options: [
+                        .init(name: CelestiaString("Follow Screen", comment: "Use the display's native rendering scale"), value: 0),
+                        .init(name: "1\u{00D7}", value: 1),
+                        .init(name: "2\u{00D7}", value: 2),
+                        .init(name: "3\u{00D7}", value: 3),
+                        .init(name: "4\u{00D7}", value: 4),
+                    ], defaultOption: 0))
                 ),
                 SettingItem(
                     name: CelestiaString("Overlay anti-aliasing", comment: "Anti-aliasing for labels, markers, and other overlays"),

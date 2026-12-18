@@ -398,7 +398,8 @@ extension CelestiaDisplayController {
     }
 
     private func getViewSpec() -> ViewSpec {
-        let viewScale = userDefaults[.fullDPI] != false ? self.traitCollection.displayScale : 1
+        let requestedScale: Int = userDefaults[.renderingScale] ?? 0
+        let viewScale = (1...4).contains(requestedScale) ? CGFloat(requestedScale) : traitCollection.displayScale
         self.view.contentScaleFactor = viewScale
         var applicationScalingFactor: CGFloat = 1.0
 

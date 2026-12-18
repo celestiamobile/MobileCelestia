@@ -1126,7 +1126,7 @@ extension CelestiaInteractionController {
         }
         switch pan.state {
         case .changed:
-            let delta = pan.translation(with: renderingTargetGeometry).y / 400
+            let delta = pan.translation(in: pan.view).y / 400
             executor.runAsynchronously { $0.mouseWheel(by: delta, modifiers: UInt(modifiers.rawValue)) }
         case .possible, .began, .ended, .cancelled, .failed:
             fallthrough
@@ -1593,14 +1593,6 @@ extension UIGestureRecognizer {
 
     func location(ofTouch touchIndex: Int, with targetGeometry: RenderingTargetGeometry) -> CGPoint {
         let viewLoc = location(ofTouch: touchIndex, in: view)
-        let viewSize = view?.frame.size ?? targetGeometry.size
-        let normalized = CGPoint(x: viewLoc.x / viewSize.width, y: viewLoc.y / viewSize.height)
-        return CGPoint(x: normalized.x * targetGeometry.size.width, y: normalized.y * targetGeometry.size.height).scale(by: targetGeometry.scale)
-    }
-}
-extension UIPanGestureRecognizer {
-    func translation(with targetGeometry: RenderingTargetGeometry) -> CGPoint {
-        let viewLoc = translation(in: view)
         let viewSize = view?.frame.size ?? targetGeometry.size
         let normalized = CGPoint(x: viewLoc.x / viewSize.width, y: viewLoc.y / viewSize.height)
         return CGPoint(x: normalized.x * targetGeometry.size.width, y: normalized.y * targetGeometry.size.height).scale(by: targetGeometry.scale)
