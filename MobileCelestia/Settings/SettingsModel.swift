@@ -170,7 +170,7 @@ func mainSetting(featureFlags: FeatureFlags) -> [SettingSection] {
                 SettingItem(
                     name: CelestiaString("Rendering Scale", comment: "Resolution scale for rendering"),
                     associatedItem: .prefSelection(item: AssociatedPreferenceSelectionItem(key: .renderingScale, options: [
-                        .init(name: CelestiaString("Follow Screen", comment: "Use the display's native rendering scale"), value: 0),
+                        .init(name: CelestiaString("Native", comment: "Use the display's native rendering scale"), value: 0),
                         .init(name: "1\u{00D7}", value: 1),
                         .init(name: "2\u{00D7}", value: 2),
                         .init(name: "3\u{00D7}", value: 3),
