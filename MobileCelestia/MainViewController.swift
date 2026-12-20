@@ -439,8 +439,12 @@ extension MainViewController {
 extension MainViewController {
     override func copy(_ sender: Any?) {
         Task {
-            let url = await executor.get { $0.currentURL }
-            UIPasteboard.general.url = URL(string: url)
+            let string = await executor.get { $0.currentURL }
+            var item: [String: Any] = [UTType.utf8PlainText.identifier: string]
+            if let url = URL(string: string) {
+                item[UTType.url.identifier] = url
+            }
+            UIPasteboard.general.items = [item]
         }
     }
 

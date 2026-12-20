@@ -570,6 +570,9 @@ public extension UIViewController {
             }
 
             func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+                if activityType == .copyToPasteboard {
+                    return url.absoluteString
+                }
                 return url
             }
 
