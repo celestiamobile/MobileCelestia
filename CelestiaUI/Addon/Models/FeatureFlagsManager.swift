@@ -75,7 +75,8 @@ public final class FeatureFlagsManager: @unchecked Sendable {
             dummy: json["dummy"] as? Bool ?? false,
             systemFonts: json["systemFonts"] as? Bool ?? false,
             interactionInertia: json["interactionInertia"] as? Bool ?? false,
-            sheetCloseButton: json["sheetCloseButton"] as? Bool ?? false
+            sheetCloseButton: json["sheetCloseButton"] as? Bool ?? false,
+            meshLod: json["meshLod"] as? Bool ?? false
         )
     }
 

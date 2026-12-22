@@ -266,6 +266,10 @@ private:
 }
 
 - (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
+    return [self startSimulationWithConfigFileName:configFileName extraDirectories:extraDirectories luaHooks:luaHooks meshLod:NO progressReporter:reporter];
+}
+
+- (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks meshLod:(BOOL)meshLod progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
 
     AppCoreProgressWatcher watcher(reporter);
 
@@ -279,7 +283,7 @@ private:
         hooks.emplace_back([obj UTF8String]);
     }];
 
-    bool success = core->initSimulation(configFile, extras, hooks, &watcher);
+    bool success = core->initSimulation(configFile, extras, hooks, &watcher, meshLod);
     if (success) {
         _initialized = YES;
     }

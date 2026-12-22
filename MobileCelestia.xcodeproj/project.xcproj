@@ -226,6 +226,8 @@
             { "path": "material.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "mesh.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "mesh.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "meshlod.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "meshlod.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "model.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "model.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "modelfile.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
