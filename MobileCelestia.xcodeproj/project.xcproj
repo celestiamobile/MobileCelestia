@@ -132,8 +132,10 @@
           "kind": "group",
           "path": "celttf",
           "children": [
-            { "path": "truetypefont.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
-            { "path": "truetypefont.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "fontcache.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "fontcache.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "texturefont.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "texturefont.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
           ],
         }, {
           "kind": "group",
