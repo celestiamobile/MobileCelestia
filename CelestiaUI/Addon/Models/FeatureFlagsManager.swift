@@ -12,7 +12,7 @@ import Foundation
 
 public final class FeatureFlagsManager: @unchecked Sendable {
     // Add new flag keys here
-    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia", "sheetCloseButton"]
+    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia", "sheetCloseButton", "meshLod"]
 
     private static let storageKey = "FeatureFlagsData"
     private static let deviceIDKey = "FeatureFlagsDeviceID"
