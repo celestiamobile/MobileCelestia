@@ -581,6 +581,8 @@
             { "path": "stellarclass.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "stellarclass.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "surface.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "surfaceregions.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "surfaceregions.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "surfacepsf.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "surfacepsf.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "terrain.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
