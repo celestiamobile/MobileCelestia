@@ -667,7 +667,7 @@
               "children": [
                 { "path": "binder.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "binder.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
-                { "path": "vertexobject.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
+                { "path": "vertexarray.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "buffer.cpp", "target-membership": [ "CelestiaCore/compile-sources" ] },
                 { "path": "buffer.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "capabilities.inc" },
@@ -681,7 +681,7 @@
                 { "path": "sampledtexture.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "sampler.h", "target-membership": [ "CelestiaCore/headers" ] },
                 { "path": "texturebinding.h", "target-membership": [ "CelestiaCore/headers" ] },
-                { "path": "vertexobject.h", "target-membership": [ "CelestiaCore/headers" ] },
+                { "path": "vertexarray.h", "target-membership": [ "CelestiaCore/headers" ] },
               ],
             },
             { "path": "globularrenderer.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
