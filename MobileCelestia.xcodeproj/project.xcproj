@@ -687,6 +687,7 @@
             { "path": "nebularenderer.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "openclusterrenderer.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "openclusterrenderer.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "pipeline.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "pipelinestate.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "rasterstate.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "readback.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
