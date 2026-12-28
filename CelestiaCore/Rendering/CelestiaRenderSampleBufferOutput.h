@@ -7,9 +7,9 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLMirroring.h"
+#import "CelestiaRenderMirroring.h"
 
-@interface AsyncGLSampleBufferOutput : NSObject
+@interface CelestiaRenderSampleBufferOutput : NSObject
 - (instancetype)initWithMaximumSize:(CGSize)size handler:(void (^)(CMSampleBufferRef))handler;
 - (void)drawFromFramebuffer:(GLuint)framebuffer size:(CGSize)size;
 - (BOOL)hasPendingFrames;

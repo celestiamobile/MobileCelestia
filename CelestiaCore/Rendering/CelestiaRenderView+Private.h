@@ -7,11 +7,11 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLView.h"
+#import "CelestiaRenderView.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol AsyncGLViewDelegate <NSObject>
+@protocol CelestiaRenderViewDelegate <NSObject>
 
 - (BOOL)_prepareGL:(CGSize)size samples:(NSInteger)samples;
 - (void)_drawGL:(CGSize)size;
@@ -28,10 +28,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface AsyncGLView ()
+@interface CelestiaRenderView ()
 
 @property (nonatomic) BOOL msaaEnabled;
-@property (nonatomic, weak) id<AsyncGLViewDelegate> delegate;
+@property (nonatomic, weak) id<CelestiaRenderViewDelegate> delegate;
 
 @property (nonatomic, readonly) NSThread *renderThread;
 
@@ -42,8 +42,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)enqueueTask:(void(^)(void))task requiringActiveContext:(BOOL)requiresActiveContext;
 - (void)render;
 - (void)clear;
-- (void)clearWithDelegate:(nullable id<AsyncGLViewDelegate>)delegate;
-- (void)clearWithDelegate:(nullable id<AsyncGLViewDelegate>)delegate completion:(void (^ _Nullable)(void))completion;
+- (void)clearWithDelegate:(nullable id<CelestiaRenderViewDelegate>)delegate;
+- (void)clearWithDelegate:(nullable id<CelestiaRenderViewDelegate>)delegate completion:(void (^ _Nullable)(void))completion;
 - (void)pause;
 - (void)resume;
 // Override only in isolated hosts investigating PiP background GPU behavior.

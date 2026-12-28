@@ -19,7 +19,7 @@ protocol CelestiaDisplayControllerDelegate: AnyObject {
     func celestiaDisplayControllerLoadingSucceeded(_ celestiaDisplayController: CelestiaDisplayController)
 }
 
-class CelestiaDisplayController: AsyncGLViewController {
+class CelestiaDisplayController: RenderViewController {
     private let core: AppCore
     private let executor: CelestiaExecutor
     private let userDefaults: UserDefaults

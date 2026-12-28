@@ -9,9 +9,9 @@
 
 #include <os/lock.h>
 
-#import "AsyncGLMirroring.h"
+#import "CelestiaRenderMirroring.h"
 
-static GLuint AsyncGLCompileMirrorShader(GLenum type, const char *source) {
+static GLuint CelestiaRenderCompileMirrorShader(GLenum type, const char *source) {
     GLuint shader = glCreateShader(type);
     glShaderSource(shader, 1, &source, NULL);
     glCompileShader(shader);
@@ -27,7 +27,7 @@ static GLuint AsyncGLCompileMirrorShader(GLenum type, const char *source) {
     return shader;
 }
 
-@implementation AsyncGLMirroringTarget {
+@implementation CelestiaRenderMirroringTarget {
     os_unfair_lock _lock;
     CGSize _size;
     BOOL _visible;
@@ -86,10 +86,10 @@ static GLuint AsyncGLCompileMirrorShader(GLenum type, const char *source) {
         "void main() { color = texture(frame, uv); }\n";
     NSString *vertexShader = [NSString stringWithFormat:@"%s%s", version, vertexSource];
     NSString *fragmentShader = [NSString stringWithFormat:@"%s%s%s", version, precision, fragmentSource];
-    GLuint vertex = AsyncGLCompileMirrorShader(GL_VERTEX_SHADER, vertexShader.UTF8String);
+    GLuint vertex = CelestiaRenderCompileMirrorShader(GL_VERTEX_SHADER, vertexShader.UTF8String);
     if (vertex == 0)
         return NO;
-    GLuint fragment = AsyncGLCompileMirrorShader(GL_FRAGMENT_SHADER, fragmentShader.UTF8String);
+    GLuint fragment = CelestiaRenderCompileMirrorShader(GL_FRAGMENT_SHADER, fragmentShader.UTF8String);
     if (fragment == 0) {
         glDeleteShader(vertex);
         return NO;

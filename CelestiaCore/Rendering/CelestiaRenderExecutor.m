@@ -1,6 +1,6 @@
 //
-//  AsyncGLExecutor.m
-//  AsyncGL
+//  CelestiaRenderExecutor.m
+//  CelestiaRender
 //
 //  Created by Levin Li on 2023/1/10.
 //
@@ -9,10 +9,10 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLExecutor+Private.h"
-#import "AsyncGLView+Private.h"
+#import "CelestiaRenderExecutor+Private.h"
+#import "CelestiaRenderView+Private.h"
 
-@implementation AsyncGLExecutor
+@implementation CelestiaRenderExecutor
 
 - (instancetype)init {
     self = [super init];
@@ -26,7 +26,7 @@
 }
 
 - (void)runTaskSynchronously:(void(^)(void))task {
-    AsyncGLView *view = [self requiredView];
+    CelestiaRenderView *view = [self requiredView];
     if ([NSThread currentThread] == view.renderThread) {
         task();
         return;
@@ -39,8 +39,8 @@
     dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
 }
 
-- (AsyncGLView *)requiredView {
-    AsyncGLView *view = _view;
+- (CelestiaRenderView *)requiredView {
+    CelestiaRenderView *view = _view;
     if (view == nil)
         [NSException raise:NSInternalInconsistencyException format:@"The executor is not attached to a view"];
     return view;

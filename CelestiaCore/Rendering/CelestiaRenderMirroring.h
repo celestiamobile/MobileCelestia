@@ -9,13 +9,13 @@
 
 #include <epoxy/gl.h>
 
-#import "AsyncGLView.h"
+#import "CelestiaRenderView.h"
 
 @import QuartzCore;
 
 @import libEGL;
 
-@interface AsyncGLMirroringTarget : NSObject
+@interface CelestiaRenderMirroringTarget : NSObject
 @property (nonatomic, strong, readonly) CALayer *layer;
 + (Class)layerClass;
 - (instancetype)initWithLayer:(CALayer *)layer;
@@ -25,11 +25,11 @@
 @end
 
 #if TARGET_OS_OSX
-@interface AsyncGLMirroringView : NSView
+@interface CelestiaRenderMirroringView : NSView
 #else
-@interface AsyncGLMirroringView : UIView
+@interface CelestiaRenderMirroringView : UIView
 #endif
-@property (nonatomic, strong, readonly) AsyncGLMirroringTarget *target;
+@property (nonatomic, strong, readonly) CelestiaRenderMirroringTarget *target;
 @end
 
 #endif

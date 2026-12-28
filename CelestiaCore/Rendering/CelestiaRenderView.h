@@ -17,10 +17,11 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+NS_SWIFT_NAME(RenderView)
 #if !TARGET_OS_OSX
-@interface AsyncGLView : UIView
+@interface CelestiaRenderView : UIView
 #else
-@interface AsyncGLView : NSView
+@interface CelestiaRenderView : NSView
 #endif
 
 #if TARGET_OS_OSX
@@ -29,7 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 // Experimental, opt-in offscreen rendering. Set on main; defaults to NO.
 // Does not grant background GPU execution permission or schedule frames.
-// Prefer the controller's matching property when using AsyncGLViewController.
+// Prefer the controller's matching property when using CelestiaRenderViewController.
 @property (nonatomic) BOOL rendersWhileOffscreen;
 
 // Call on main. Presents the source frame on its render thread without readback.

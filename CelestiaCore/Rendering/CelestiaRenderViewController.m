@@ -7,9 +7,9 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLViewController.h"
-#import "AsyncGLView+Private.h"
-#import "AsyncGLExecutor+Private.h"
+#import "CelestiaRenderViewController.h"
+#import "CelestiaRenderView+Private.h"
+#import "CelestiaRenderExecutor+Private.h"
 #include <os/lock.h>
 
 #if TARGET_OS_OSX
@@ -17,9 +17,9 @@
 #endif
 
 API_AVAILABLE(macos(14.0), macCatalyst(16.0))
-@interface AsyncGLDisplayLinkDriver : NSObject {
+@interface CelestiaRenderDisplayLinkDriver : NSObject {
     os_unfair_lock _lock;
-    __weak AsyncGLView *_view;
+    __weak CelestiaRenderView *_view;
     // After startup, only the clock thread accesses the link and _running.
     CADisplayLink *_link;
     BOOL _running;
@@ -31,7 +31,7 @@ API_AVAILABLE(macos(14.0), macCatalyst(16.0))
     CAFrameRateRange _frameRateRange;
 }
 @property (nonatomic, readonly) NSThread *thread;
-- (instancetype)initWithView:(AsyncGLView *)view;
+- (instancetype)initWithView:(CelestiaRenderView *)view;
 - (void)startWithDisplayLink:(CADisplayLink *)link;
 - (void)updateWithPaused:(BOOL)paused frameRateRange:(CAFrameRateRange)range;
 - (void)invalidate;
@@ -39,8 +39,8 @@ API_AVAILABLE(macos(14.0), macCatalyst(16.0))
 - (void)applyConfiguration;
 @end
 
-@implementation AsyncGLDisplayLinkDriver
-- (instancetype)initWithView:(AsyncGLView *)view {
+@implementation CelestiaRenderDisplayLinkDriver
+- (instancetype)initWithView:(CelestiaRenderView *)view {
     if ((self = [super init])) {
         _lock = OS_UNFAIR_LOCK_INIT;
         _view = view;
@@ -52,15 +52,15 @@ API_AVAILABLE(macos(14.0), macCatalyst(16.0))
 
 - (void)startWithDisplayLink:(CADisplayLink *)link {
     if (link == nil) {
-        NSLog(@"AsyncGL could not create a display link");
+        NSLog(@"CelestiaRender could not create a display link");
         return;
     }
     _link = link;
-    __weak AsyncGLDisplayLinkDriver *weakSelf = self;
+    __weak CelestiaRenderDisplayLinkDriver *weakSelf = self;
     _thread = [[NSThread alloc] initWithBlock:^{
         [weakSelf run];
     }];
-    _thread.name = @"AsyncGL Display Link";
+    _thread.name = @"CelestiaRender Display Link";
     _thread.qualityOfService = NSQualityOfServiceUserInteractive;
     [_thread start];
 }
@@ -111,9 +111,9 @@ API_AVAILABLE(macos(14.0), macCatalyst(16.0))
     }
 }
 
-static void AsyncGLApplyDisplayLinkConfiguration(void *info) API_AVAILABLE(macos(14.0), macCatalyst(16.0));
-static void AsyncGLApplyDisplayLinkConfiguration(void *info) {
-    [(__bridge AsyncGLDisplayLinkDriver *)info applyConfiguration];
+static void CelestiaRenderApplyDisplayLinkConfiguration(void *info) API_AVAILABLE(macos(14.0), macCatalyst(16.0));
+static void CelestiaRenderApplyDisplayLinkConfiguration(void *info) {
+    [(__bridge CelestiaRenderDisplayLinkDriver *)info applyConfiguration];
 }
 
 - (void)run {
@@ -121,10 +121,10 @@ static void AsyncGLApplyDisplayLinkConfiguration(void *info) {
         CFRunLoopRef runLoop = CFRunLoopGetCurrent();
         CFRunLoopSourceContext context = {0};
         context.info = (__bridge void *)self;
-        context.perform = AsyncGLApplyDisplayLinkConfiguration;
+        context.perform = CelestiaRenderApplyDisplayLinkConfiguration;
         CFRunLoopSourceRef source = CFRunLoopSourceCreate(kCFAllocatorDefault, 0, &context);
         if (source == NULL) {
-            NSLog(@"AsyncGL could not create its display-link control source");
+            NSLog(@"CelestiaRender could not create its display-link control source");
             [_link invalidate];
             _link = nil;
             return;
@@ -155,12 +155,12 @@ static void AsyncGLApplyDisplayLinkConfiguration(void *info) {
 }
 @end
 
-@interface AsyncGLViewController () <AsyncGLViewDelegate>
+@interface CelestiaRenderViewController () <CelestiaRenderViewDelegate>
 
-@property (nonatomic) AsyncGLExecutor *internalExecutor;
+@property (nonatomic) CelestiaRenderExecutor *internalExecutor;
 
 @property (nonatomic) NSInteger internalPreferredFramesPerSecond;
-@property (nonatomic) AsyncGLDisplayLinkDriver *displayLinkDriver API_AVAILABLE(macos(14.0), macCatalyst(16.0));
+@property (nonatomic) CelestiaRenderDisplayLinkDriver *displayLinkDriver API_AVAILABLE(macos(14.0), macCatalyst(16.0));
 #if !TARGET_OS_OSX
 @property (nonatomic) CADisplayLink *displayLink;
 @property (weak, nonatomic) UIWindowScene *internalWindowScene;
@@ -177,11 +177,11 @@ static void AsyncGLApplyDisplayLinkConfiguration(void *info) {
 @property (nonatomic) BOOL displayLinkRenderable;
 @end
 
-@implementation AsyncGLViewController
+@implementation CelestiaRenderViewController
 
 #pragma mark - lifecycle
 
-- (instancetype)initWithMSAAEnabled:(BOOL)msaaEnabled initialFrameRate:(NSInteger)frameRate executor:(AsyncGLExecutor *)executor
+- (instancetype)initWithMSAAEnabled:(BOOL)msaaEnabled initialFrameRate:(NSInteger)frameRate executor:(CelestiaRenderExecutor *)executor
 {
     self = [super initWithNibName:nil bundle:nil];
     if (self) {
@@ -211,7 +211,7 @@ static void AsyncGLApplyDisplayLinkConfiguration(void *info) {
 {
     if (_shuttingDown)
         [NSException raise:NSInternalInconsistencyException format:@"The controller has shut down"];
-    _glView = [AsyncGLView new];
+    _glView = [CelestiaRenderView new];
     _glView.msaaEnabled = _msaaEnabled;
     [_glView commonSetup];
     _glView.rendersWhileOffscreen = _rendersWhileOffscreen;
@@ -282,7 +282,7 @@ static CVReturn displayCallback(CVDisplayLinkRef displayLink,
     CVOptionFlags flagsIn, CVOptionFlags *flagsOut,
     void *displayLinkContext)
 {
-    AsyncGLViewController *vc = (__bridge AsyncGLViewController *)displayLinkContext;
+    CelestiaRenderViewController *vc = (__bridge CelestiaRenderViewController *)displayLinkContext;
     [vc requestRender];
     return kCVReturnSuccess;
 }
@@ -360,9 +360,9 @@ static CVReturn displayCallback(CVDisplayLinkRef displayLink,
 
 - (void)startOffscreenClock {
     _displaySource = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
-    __weak AsyncGLViewController *weakSelf = self;
+    __weak CelestiaRenderViewController *weakSelf = self;
     dispatch_source_set_event_handler(_displaySource, ^{
-        AsyncGLViewController *controller = weakSelf;
+        CelestiaRenderViewController *controller = weakSelf;
         if (controller != nil && !controller.isPaused && !controller.shuttingDown)
             [controller requestRender];
     });
@@ -387,7 +387,7 @@ static CVReturn displayCallback(CVDisplayLinkRef displayLink,
     paused ? [_glView pause] : [_glView resume];
 }
 
-#pragma mark - AsyncGLViewDelegate
+#pragma mark - CelestiaRenderViewDelegate
 - (BOOL)_prepareGL:(CGSize)size samples:(NSInteger)samples
 {
     if (![self prepareGL:size samples:samples])
@@ -491,7 +491,7 @@ static CVReturn displayCallback(CVDisplayLinkRef displayLink,
     if (windowScene == nil)
         return;
 
-    _displayLinkDriver = [[AsyncGLDisplayLinkDriver alloc] initWithView:_glView];
+    _displayLinkDriver = [[CelestiaRenderDisplayLinkDriver alloc] initWithView:_glView];
     _displayLink = [self _createDisplayLink];
     [self updateDisplayLinkConfiguration];
     [_displayLinkDriver startWithDisplayLink:_displayLink];
@@ -510,7 +510,7 @@ static CVReturn displayCallback(CVDisplayLinkRef displayLink,
     if (screen == nil)
         return;
     if (@available(macOS 14.0, *)) {
-        _displayLinkDriver = [[AsyncGLDisplayLinkDriver alloc] initWithView:_glView];
+        _displayLinkDriver = [[CelestiaRenderDisplayLinkDriver alloc] initWithView:_glView];
         _displayLink = [screen displayLinkWithTarget:_displayLinkDriver selector:@selector(requestRender:)];
         if (_displayLink == nil)
             _displayLink = [self.view displayLinkWithTarget:_displayLinkDriver selector:@selector(requestRender:)];

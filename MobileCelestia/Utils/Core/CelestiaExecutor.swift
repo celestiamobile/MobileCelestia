@@ -11,7 +11,7 @@ import CelestiaCore
 import CelestiaUI
 import Foundation
 
-final class CelestiaExecutor: AsyncGLExecutor, AsyncProviderExecutor, @unchecked Sendable {
+final class CelestiaExecutor: RenderExecutor, AsyncProviderExecutor, @unchecked Sendable {
     var appCore: AppCore { core }
 
     private let core: AppCore

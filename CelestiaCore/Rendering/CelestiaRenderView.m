@@ -9,26 +9,26 @@
 
 #include <os/lock.h>
 
-#import "AsyncGLMirroring.h"
-#import "AsyncGLView+Private.h"
-#import "AsyncGLSampleBufferOutput.h"
+#import "CelestiaRenderMirroring.h"
+#import "CelestiaRenderView+Private.h"
+#import "CelestiaRenderSampleBufferOutput.h"
 #include <math.h>
 
-typedef NS_OPTIONS(NSUInteger, AsyncGLViewEvent) {
-    AsyncGLViewEventNone                = 0,
-    AsyncGLViewEventCreateRenderContext = 1 << 0,
-    AsyncGLViewEventDraw                = 1 << 1,
-    AsyncGLViewEventPause               = 1 << 2,
-    AsyncGLViewEventUpdateOutputs       = 1 << 3,
+typedef NS_OPTIONS(NSUInteger, CelestiaRenderViewEvent) {
+    CelestiaRenderViewEventNone                = 0,
+    CelestiaRenderViewEventCreateRenderContext = 1 << 0,
+    CelestiaRenderViewEventDraw                = 1 << 1,
+    CelestiaRenderViewEventPause               = 1 << 2,
+    CelestiaRenderViewEventUpdateOutputs       = 1 << 3,
 };
 
-typedef NS_ENUM(NSUInteger, AsyncGLViewContextState) {
-    AsyncGLViewContextStateNone,
-    AsyncGLViewContextStateCreationRequested,
-    AsyncGLViewContextStateMainContextCreated,
-    AsyncGLViewContextStateRenderContextCreated,
-    AsyncGLViewContextStateEnded,
-    AsyncGLViewContextStateFailed,
+typedef NS_ENUM(NSUInteger, CelestiaRenderViewContextState) {
+    CelestiaRenderViewContextStateNone,
+    CelestiaRenderViewContextStateCreationRequested,
+    CelestiaRenderViewContextStateMainContextCreated,
+    CelestiaRenderViewContextStateRenderContextCreated,
+    CelestiaRenderViewContextStateEnded,
+    CelestiaRenderViewContextStateFailed,
 };
 
 #if TARGET_OS_OSX
@@ -36,12 +36,12 @@ typedef NS_ENUM(NSUInteger, AsyncGLViewContextState) {
 #endif
 @import libEGL;
 
-static EGLDisplay AsyncGLSharedDisplay = EGL_NO_DISPLAY;
-static NSUInteger AsyncGLDisplayUsers = 0;
+static EGLDisplay CelestiaRenderSharedDisplay = EGL_NO_DISPLAY;
+static NSUInteger CelestiaRenderDisplayUsers = 0;
 
-static EGLDisplay AsyncGLAcquireDisplay(void) {
-    @synchronized ([AsyncGLView class]) {
-        if (AsyncGLDisplayUsers == 0) {
+static EGLDisplay CelestiaRenderAcquireDisplay(void) {
+    @synchronized ([CelestiaRenderView class]) {
+        if (CelestiaRenderDisplayUsers == 0) {
             EGLAttrib attributes[] = {
                 EGL_PLATFORM_ANGLE_TYPE_ANGLE, EGL_PLATFORM_ANGLE_TYPE_METAL_ANGLE,
                 EGL_NONE
@@ -55,31 +55,31 @@ static EGLDisplay AsyncGLAcquireDisplay(void) {
                 NSLog(@"eglInitialize() returned error %d", eglGetError());
                 return EGL_NO_DISPLAY;
             }
-            AsyncGLSharedDisplay = display;
+            CelestiaRenderSharedDisplay = display;
         }
-        ++AsyncGLDisplayUsers;
-        return AsyncGLSharedDisplay;
+        ++CelestiaRenderDisplayUsers;
+        return CelestiaRenderSharedDisplay;
     }
 }
 
-static void AsyncGLReleaseDisplay(EGLDisplay display) {
-    @synchronized ([AsyncGLView class]) {
-        NSCAssert(display == AsyncGLSharedDisplay && AsyncGLDisplayUsers > 0, @"Unbalanced EGL display release");
-        if (--AsyncGLDisplayUsers == 0) {
+static void CelestiaRenderReleaseDisplay(EGLDisplay display) {
+    @synchronized ([CelestiaRenderView class]) {
+        NSCAssert(display == CelestiaRenderSharedDisplay && CelestiaRenderDisplayUsers > 0, @"Unbalanced EGL display release");
+        if (--CelestiaRenderDisplayUsers == 0) {
             if (!eglTerminate(display))
                 NSLog(@"eglTerminate() returned error %d", eglGetError());
-            AsyncGLSharedDisplay = EGL_NO_DISPLAY;
+            CelestiaRenderSharedDisplay = EGL_NO_DISPLAY;
         }
     }
 }
 
 #if DEBUG
-typedef void (GLAPIENTRY *AsyncGLDebugMessageCallbackKHRProc)(GLDEBUGPROCKHR callback, const void *userParam);
-typedef void (GLAPIENTRY *AsyncGLDebugMessageControlKHRProc)(GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, GLboolean enabled);
+typedef void (GLAPIENTRY *CelestiaRenderDebugMessageCallbackKHRProc)(GLDEBUGPROCKHR callback, const void *userParam);
+typedef void (GLAPIENTRY *CelestiaRenderDebugMessageControlKHRProc)(GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, GLboolean enabled);
 #endif
 
 #if DEBUG
-static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
+static void GLAPIENTRY CelestiaRenderKHRDebugCallback(GLenum source,
                                                 GLenum type,
                                                 GLuint id,
                                                 GLenum severity,
@@ -122,7 +122,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 }
 #endif
 
-@interface AsyncGLView () {
+@interface CelestiaRenderView () {
     BOOL _msaaEnabled;
 }
 
@@ -130,7 +130,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 @property (nonatomic) os_unfair_lock renderLock;
 @property (nonatomic) BOOL suspendedFlag;
 @property (nonatomic) NSUInteger pauseTaskCount;
-@property (nonatomic) AsyncGLViewEvent event;
+@property (nonatomic) CelestiaRenderViewEvent event;
 @property (nonatomic) CFTimeInterval pendingTargetTimestamp;
 @property (nonatomic) CFTimeInterval renderTargetTimestamp;
 @property (nonatomic) BOOL contextsCreated;
@@ -139,15 +139,15 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 @property (nonatomic) BOOL cleanupStarted;
 @property (nonatomic) BOOL cleanupFinished;
 @property (nonatomic) NSMutableArray *shutdownCompletions;
-@property (nonatomic) id<AsyncGLViewDelegate> cleanupDelegate;
+@property (nonatomic) id<CelestiaRenderViewDelegate> cleanupDelegate;
 @property (nonatomic) NSMutableArray *tasks;
-@property (nonatomic) AsyncGLViewContextState contextState;
+@property (nonatomic) CelestiaRenderViewContextState contextState;
 @property (nonatomic) BOOL requestExitThread;
 @property (nonatomic) GLsizei sampleCount;
-@property (nonatomic) AsyncGLMirroringTarget *mirroringTarget;
-@property (nonatomic) AsyncGLMirroringTarget *activeMirroringTarget;
-@property (nonatomic) AsyncGLSampleBufferOutput *sampleBufferOutput;
-@property (nonatomic) AsyncGLSampleBufferOutput *activeSampleBufferOutput;
+@property (nonatomic) CelestiaRenderMirroringTarget *mirroringTarget;
+@property (nonatomic) CelestiaRenderMirroringTarget *activeMirroringTarget;
+@property (nonatomic) CelestiaRenderSampleBufferOutput *sampleBufferOutput;
+@property (nonatomic) CelestiaRenderSampleBufferOutput *activeSampleBufferOutput;
 @property (nonatomic) BOOL shouldPresent;
 @property (nonatomic) CAMetalLayer *metalLayer;
 @property (nonatomic) EGLDisplay display;
@@ -160,7 +160,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 @property (nonatomic) BOOL isObservingNotifications;
 @end
 
-@implementation AsyncGLView
+@implementation CelestiaRenderView
 
 #if !TARGET_OS_OSX
 + (Class)layerClass {
@@ -189,16 +189,16 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     BOOL flushContexts = _contextsCreated && !_requestExitThread;
     if (!_contextsCreated) {
         _suspendedFlag = YES;
-    } else if (flushContexts && !_suspendedFlag && (_event & AsyncGLViewEventPause) == 0) {
+    } else if (flushContexts && !_suspendedFlag && (_event & CelestiaRenderViewEventPause) == 0) {
         _pauseTaskCount = _tasks.count;
-        _event |= AsyncGLViewEventPause;
+        _event |= CelestiaRenderViewEventPause;
         [_condition signal];
     }
     [_condition unlock];
 
     if ([NSThread currentThread] != _renderThread) {
         [_condition lock];
-        while ((_event & AsyncGLViewEventPause) != 0)
+        while ((_event & CelestiaRenderViewEventPause) != 0)
             [_condition wait];
         [_condition unlock];
     }
@@ -211,7 +211,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     [_condition lock];
     _suspendedFlag = YES;
     _pauseTaskCount = 0;
-    _event &= ~AsyncGLViewEventPause;
+    _event &= ~CelestiaRenderViewEventPause;
     [_condition broadcast];
     [_condition unlock];
 }
@@ -222,7 +222,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     [_condition signal];
     [_condition unlock];
 
-    if (_contextState == AsyncGLViewContextStateRenderContextCreated)
+    if (_contextState == CelestiaRenderViewContextStateRenderContextCreated)
         [self _checkViewState];
 }
 
@@ -233,14 +233,14 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 - (UIView *)startMirroring {
 #endif
     NSAssert([NSThread isMainThread], @"Mirroring must be started on main");
-    AsyncGLMirroringView *view = [[AsyncGLMirroringView alloc] initWithFrame:CGRectZero];
+    CelestiaRenderMirroringView *view = [[CelestiaRenderMirroringView alloc] initWithFrame:CGRectZero];
     [_condition lock];
     if (_requestExitThread) {
         [_condition unlock];
         [NSException raise:NSInternalInconsistencyException format:@"The render thread has stopped"];
     }
     _mirroringTarget = view.target;
-    _event |= AsyncGLViewEventUpdateOutputs | AsyncGLViewEventDraw;
+    _event |= CelestiaRenderViewEventUpdateOutputs | CelestiaRenderViewEventDraw;
     [_condition signal];
     [_condition unlock];
     return view;
@@ -250,7 +250,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     NSAssert([NSThread isMainThread], @"Mirroring must be stopped on main");
     [_condition lock];
     _mirroringTarget = nil;
-    _event |= AsyncGLViewEventUpdateOutputs;
+    _event |= CelestiaRenderViewEventUpdateOutputs;
     [_condition signal];
     [_condition unlock];
 }
@@ -268,14 +268,14 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     if (_requestExitThread)
         reason = @"The render thread has stopped.";
     if (reason == nil) {
-        _sampleBufferOutput = [[AsyncGLSampleBufferOutput alloc] initWithMaximumSize:maximumSize handler:handler];
-        _event |= AsyncGLViewEventUpdateOutputs | AsyncGLViewEventDraw;
+        _sampleBufferOutput = [[CelestiaRenderSampleBufferOutput alloc] initWithMaximumSize:maximumSize handler:handler];
+        _event |= CelestiaRenderViewEventUpdateOutputs | CelestiaRenderViewEventDraw;
         [_condition signal];
     }
     [_condition unlock];
     if (reason != nil) {
         if (error != NULL)
-            *error = [NSError errorWithDomain:@"AsyncGLSampleBufferOutput" code:1 userInfo:@{NSLocalizedDescriptionKey: reason}];
+            *error = [NSError errorWithDomain:@"CelestiaRenderSampleBufferOutput" code:1 userInfo:@{NSLocalizedDescriptionKey: reason}];
         NSLog(@"%@", reason);
         return NO;
     }
@@ -286,7 +286,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     NSAssert(NSThread.isMainThread, @"Sample-buffer output must be stopped on main");
     [_condition lock];
     _sampleBufferOutput = nil;
-    _event |= AsyncGLViewEventUpdateOutputs;
+    _event |= CelestiaRenderViewEventUpdateOutputs;
     [_condition signal];
     [_condition unlock];
 }
@@ -307,11 +307,11 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     [self clearWithDelegate:nil];
 }
 
-- (void)clearWithDelegate:(id<AsyncGLViewDelegate>)delegate {
+- (void)clearWithDelegate:(id<CelestiaRenderViewDelegate>)delegate {
     [self clearWithDelegate:delegate completion:nil];
 }
 
-- (void)clearWithDelegate:(id<AsyncGLViewDelegate>)delegate completion:(void (^)(void))completion {
+- (void)clearWithDelegate:(id<CelestiaRenderViewDelegate>)delegate completion:(void (^)(void))completion {
     [_condition lock];
     if (_cleanupFinished) {
         [_condition unlock];
@@ -334,7 +334,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 
 - (void)requestRenderWithTargetTimestamp:(CFTimeInterval)targetTimestamp {
     [_condition lock];
-    _event |= AsyncGLViewEventDraw;
+    _event |= CelestiaRenderViewEventDraw;
     _pendingTargetTimestamp = targetTimestamp;
     [_condition signal];
     [_condition unlock];
@@ -348,7 +348,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     [_condition lock];
     BOOL stopped = _requestExitThread || _renderThread.finished;
     BOOL uninitialized = requiresActiveContext && !_contextsCreated;
-    BOOL paused = requiresActiveContext && (_suspendedFlag || (_event & AsyncGLViewEventPause) != 0);
+    BOOL paused = requiresActiveContext && (_suspendedFlag || (_event & CelestiaRenderViewEventPause) != 0);
     if (!stopped && !uninitialized && !paused) {
         [_tasks addObject:[task copy]];
         [_condition signal];
@@ -360,8 +360,8 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 
 - (void)updateOutputs {
     [_condition lock];
-    AsyncGLMirroringTarget *target = _mirroringTarget;
-    AsyncGLSampleBufferOutput *output = _sampleBufferOutput;
+    CelestiaRenderMirroringTarget *target = _mirroringTarget;
+    CelestiaRenderSampleBufferOutput *output = _sampleBufferOutput;
     [_condition unlock];
     if (_activeMirroringTarget != target) {
         [self makeRenderContextCurrent];
@@ -408,7 +408,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     _shouldRender = NO;
     _shouldPresent = NO;
     _contextsCreated = NO;
-    _contextState = AsyncGLViewContextStateNone;
+    _contextState = CelestiaRenderViewContextStateNone;
     _requestExitThread = NO;
     _tasks = [NSMutableArray array];
     _shutdownCompletions = [NSMutableArray array];
@@ -432,7 +432,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 
     _metalLayer = (CAMetalLayer *)self.layer;
 
-    _event = AsyncGLViewEventNone;
+    _event = CelestiaRenderViewEventNone;
     _pendingTargetTimestamp = 0;
     _renderTargetTimestamp = 0;
     _condition = [[NSCondition alloc] init];
@@ -448,13 +448,13 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     while (YES) {
         @autoreleasepool {
             [taskBuffer removeAllObjects];
-            AsyncGLViewEvent event = AsyncGLViewEventNone;
+            CelestiaRenderViewEvent event = CelestiaRenderViewEventNone;
             BOOL needsDrawn = NO;
 
             [_condition lock];
             while (!_requestExitThread &&
-                   (_event & (AsyncGLViewEventCreateRenderContext | AsyncGLViewEventUpdateOutputs)) == 0 &&
-                   (_suspendedFlag || (_event == AsyncGLViewEventNone && !(_contextsCreated && _tasks.count > 0)))) {
+                   (_event & (CelestiaRenderViewEventCreateRenderContext | CelestiaRenderViewEventUpdateOutputs)) == 0 &&
+                   (_suspendedFlag || (_event == CelestiaRenderViewEventNone && !(_contextsCreated && _tasks.count > 0)))) {
                 if (_contextsCreated && !_suspendedFlag && [_activeSampleBufferOutput hasPendingFrames]) {
                     if (![_condition waitUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.001]])
                         break;
@@ -469,11 +469,11 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
             if (!_suspendedFlag)
                 _pendingTargetTimestamp = 0;
             // Servicing output changes must not consume a draw queued during pause.
-            _event &= AsyncGLViewEventPause | (_suspendedFlag ? AsyncGLViewEventDraw : 0);
+            _event &= CelestiaRenderViewEventPause | (_suspendedFlag ? CelestiaRenderViewEventDraw : 0);
             if (_suspendedFlag)
-                event &= ~AsyncGLViewEventDraw;
+                event &= ~CelestiaRenderViewEventDraw;
 
-            BOOL paused = (event & AsyncGLViewEventPause) != 0;
+            BOOL paused = (event & CelestiaRenderViewEventPause) != 0;
             BOOL canRunTasks = _contextsCreated && !_suspendedFlag;
             NSArray *tasks = nil;
             NSUInteger taskCount = canRunTasks ? (paused ? _pauseTaskCount : _tasks.count) : 0;
@@ -506,19 +506,19 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
                     NSLog(@"Discarding %lu deferred tasks during shutdown", (unsigned long)discardedTasks.count);
                 [self clearGL];
                 dispatch_sync(dispatch_get_main_queue(), ^{
-                    self.contextState = AsyncGLViewContextStateEnded;
+                    self.contextState = CelestiaRenderViewContextStateEnded;
                 });
                 break;
             }
 
-            if ((event & AsyncGLViewEventCreateRenderContext) != 0) {
+            if ((event & CelestiaRenderViewEventCreateRenderContext) != 0) {
                 if ([self createRenderContext]) {
                     [_condition lock];
                     _contextsCreated = YES;
                     [_condition unlock];
                     // Main may be waiting for pause; do not make initialization wait for main again.
                     dispatch_async(dispatch_get_main_queue(), ^{
-                        self.contextState = AsyncGLViewContextStateRenderContextCreated;
+                        self.contextState = CelestiaRenderViewContextStateRenderContextCreated;
                         [self _startObservingViewStateNotifications];
                         [self _checkViewState];
                     });
@@ -527,7 +527,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
                     [self _clearGL];
                     _initializationDeferred = NO;
                     dispatch_async(dispatch_get_main_queue(), ^{
-                        self.contextState = AsyncGLViewContextStateCreationRequested;
+                        self.contextState = CelestiaRenderViewContextStateCreationRequested;
                         [self _checkViewState];
                     });
                 }
@@ -541,7 +541,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
                         NSLog(@"Discarding %lu tasks because context creation failed", (unsigned long)discardedTasks.count);
                     [self clearGL];
                     dispatch_sync(dispatch_get_main_queue(), ^{
-                        self.contextState = AsyncGLViewContextStateFailed;
+                        self.contextState = CelestiaRenderViewContextStateFailed;
                     });
                     break;
                 }
@@ -549,7 +549,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 
             if (_contextsCreated) {
                 [self updateOutputs];
-                if ((event & AsyncGLViewEventDraw) != 0 && !paused)
+                if ((event & CelestiaRenderViewEventDraw) != 0 && !paused)
                     needsDrawn = YES;
 
                 [self runTasks:tasks];
@@ -558,7 +558,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
                 [self finishPause];
 
             [_condition lock];
-            BOOL canRender = !_suspendedFlag && (_event & AsyncGLViewEventPause) == 0 && !_requestExitThread;
+            BOOL canRender = !_suspendedFlag && (_event & CelestiaRenderViewEventPause) == 0 && !_requestExitThread;
             needsDrawn = needsDrawn && canRender;
             [_condition unlock];
             if (needsDrawn) {
@@ -592,13 +592,13 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 }
 
 #pragma mark - context creation
-- (EGLContext)createEGLContextWithDisplay:(EGLDisplay)display config:(EGLConfig*)config depthSize:(EGLint)depthSize msaa:(BOOL*)msaa {
+- (EGLContext)createEGLContextWithDisplay:(EGLDisplay)display config:(EGLConfig*)config msaa:(BOOL*)msaa {
     EGLint multisampleAttribs[] = {
         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
         EGL_BLUE_SIZE, 8,
         EGL_GREEN_SIZE, 8,
         EGL_RED_SIZE, 8,
-        EGL_DEPTH_SIZE, depthSize,
+        EGL_DEPTH_SIZE, 0,
         EGL_SAMPLES, 4,
         EGL_SAMPLE_BUFFERS, 1,
         EGL_NONE
@@ -608,7 +608,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
         EGL_BLUE_SIZE, 8,
         EGL_GREEN_SIZE, 8,
         EGL_RED_SIZE, 8,
-        EGL_DEPTH_SIZE, depthSize,
+        EGL_DEPTH_SIZE, 0,
         EGL_NONE
     };
 
@@ -678,13 +678,13 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
         return;
     CGSize size = [self pixelSize];
     if (size.width < 1 || size.height < 1) {
-        _contextState = AsyncGLViewContextStateCreationRequested;
+        _contextState = CelestiaRenderViewContextStateCreationRequested;
         return;
     }
-    _contextState = AsyncGLViewContextStateMainContextCreated;
+    _contextState = CelestiaRenderViewContextStateMainContextCreated;
 
     [_condition lock];
-    _event |= AsyncGLViewEventCreateRenderContext;
+    _event |= CelestiaRenderViewEventCreateRenderContext;
     [_condition signal];
     [_condition unlock];
 }
@@ -696,11 +696,11 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 }
 
 - (BOOL)createRenderContext {
-    _display = AsyncGLAcquireDisplay();
+    _display = CelestiaRenderAcquireDisplay();
     if (_display == EGL_NO_DISPLAY)
         return NO;
 
-    _renderContext = [self createEGLContextWithDisplay:_display config:&_renderConfig depthSize:24 msaa:&_msaaEnabled];
+    _renderContext = [self createEGLContextWithDisplay:_display config:&_renderConfig msaa:&_msaaEnabled];
 
     if (_msaaEnabled) {
         EGLint numSamples;
@@ -735,12 +735,12 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 #if DEBUG
     const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
     if (extensions != NULL && strstr(extensions, "GL_KHR_debug") != NULL) {
-        AsyncGLDebugMessageCallbackKHRProc debugMessageCallback = (AsyncGLDebugMessageCallbackKHRProc)eglGetProcAddress("glDebugMessageCallbackKHR");
-        AsyncGLDebugMessageControlKHRProc debugMessageControl = (AsyncGLDebugMessageControlKHRProc)eglGetProcAddress("glDebugMessageControlKHR");
+        CelestiaRenderDebugMessageCallbackKHRProc debugMessageCallback = (CelestiaRenderDebugMessageCallbackKHRProc)eglGetProcAddress("glDebugMessageCallbackKHR");
+        CelestiaRenderDebugMessageControlKHRProc debugMessageControl = (CelestiaRenderDebugMessageControlKHRProc)eglGetProcAddress("glDebugMessageControlKHR");
         if (debugMessageCallback != NULL) {
             glEnable(GL_DEBUG_OUTPUT_KHR);
             glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS_KHR);
-            debugMessageCallback(AsyncGLKHRDebugCallback, NULL);
+            debugMessageCallback(CelestiaRenderKHRDebugCallback, NULL);
             if (debugMessageControl != NULL)
                 debugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
         }
@@ -759,7 +759,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 - (void)_drawGL:(CGSize)size
 {
 
-    id<AsyncGLViewDelegate> delegate = _delegate;
+    id<CelestiaRenderViewDelegate> delegate = _delegate;
     if ([delegate respondsToSelector:@selector(_drawGL:targetTimestamp:)])
         [delegate _drawGL:size targetTimestamp:_renderTargetTimestamp];
     else
@@ -771,7 +771,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 - (void)clearGL {
     [_condition lock];
     _cleanupStarted = YES;
-    __block id<AsyncGLViewDelegate> delegate = _cleanupDelegate ?: _delegate;
+    __block id<CelestiaRenderViewDelegate> delegate = _cleanupDelegate ?: _delegate;
     _cleanupDelegate = nil;
     _mirroringTarget = nil;
     _sampleBufferOutput = nil;
@@ -824,7 +824,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     }
 
     if (_display != EGL_NO_DISPLAY) {
-        AsyncGLReleaseDisplay(_display);
+        CelestiaRenderReleaseDisplay(_display);
         _display = EGL_NO_DISPLAY;
     }
     _renderConfig = NULL;
@@ -872,9 +872,9 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 }
 
 - (void)_checkViewState {
-    if (_contextState == AsyncGLViewContextStateCreationRequested)
+    if (_contextState == CelestiaRenderViewContextStateCreationRequested)
         [self createContexts];
-    if (_contextState != AsyncGLViewContextStateRenderContextCreated)
+    if (_contextState != CelestiaRenderViewContextStateRenderContextCreated)
         return;
 
     CGSize frameSize = self.frame.size;
@@ -900,7 +900,7 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
     BOOL renderable = _shouldRender;
     os_unfair_lock_unlock(&_renderLock);
     if (renderable != wasRenderable) {
-        id<AsyncGLViewDelegate> delegate = _delegate;
+        id<CelestiaRenderViewDelegate> delegate = _delegate;
         if ([delegate respondsToSelector:@selector(_renderabilityChanged:)])
             [delegate _renderabilityChanged:renderable];
     }
@@ -961,8 +961,8 @@ static void GLAPIENTRY AsyncGLKHRDebugCallback(GLenum source,
 - (void)viewWillMoveToWindow:(NSWindow *)newWindow {
     [super viewWillMoveToWindow:newWindow];
 #endif
-    if (newWindow && _contextState == AsyncGLViewContextStateNone) {
-        _contextState = AsyncGLViewContextStateCreationRequested;
+    if (newWindow && _contextState == CelestiaRenderViewContextStateNone) {
+        _contextState = CelestiaRenderViewContextStateCreationRequested;
         [self createContexts];
     }
 

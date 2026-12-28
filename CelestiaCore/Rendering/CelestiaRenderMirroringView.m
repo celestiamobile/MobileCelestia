@@ -7,12 +7,12 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLMirroring.h"
+#import "CelestiaRenderMirroring.h"
 
-@implementation AsyncGLMirroringView
+@implementation CelestiaRenderMirroringView
 #if TARGET_OS_OSX
 - (CALayer *)makeBackingLayer {
-    return [[[AsyncGLMirroringTarget layerClass] alloc] init];
+    return [[[CelestiaRenderMirroringTarget layerClass] alloc] init];
 }
 
 - (NSView *)hitTest:(NSPoint)point {
@@ -38,11 +38,11 @@
 #else
         // Drawable allocation may update layer contents on the render thread.
         // Keep the drawable separate from UIKit's view-managed backing layer.
-        drawableLayer = [[[AsyncGLMirroringTarget layerClass] alloc] init];
+        drawableLayer = [[[CelestiaRenderMirroringTarget layerClass] alloc] init];
         drawableLayer.opaque = YES;
         [self.layer addSublayer:drawableLayer];
 #endif
-        _target = [[AsyncGLMirroringTarget alloc] initWithLayer:drawableLayer];
+        _target = [[CelestiaRenderMirroringTarget alloc] initWithLayer:drawableLayer];
 #if TARGET_OS_OSX
         [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(windowVisibilityChanged:) name:NSWindowDidChangeOcclusionStateNotification object:nil];
 #else

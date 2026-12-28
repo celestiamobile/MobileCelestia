@@ -1,6 +1,6 @@
 //
-//  AsyncGLExecutor.h
-//  AsyncGL
+//  CelestiaRenderExecutor.h
+//  CelestiaRender
 //
 //  Created by Levin Li on 2023/1/10.
 //
@@ -13,7 +13,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface AsyncGLExecutor : NSObject
+NS_SWIFT_NAME(RenderExecutor)
+@interface CelestiaRenderExecutor : NSObject
 
 - (instancetype)init;
 

@@ -13,21 +13,22 @@
 #import <Cocoa/Cocoa.h>
 #endif
 
-@class AsyncGLExecutor;
-@class AsyncGLView;
+@class CelestiaRenderExecutor;
+@class CelestiaRenderView;
 
 NS_ASSUME_NONNULL_BEGIN
 
+NS_SWIFT_NAME(RenderViewController)
 #if !TARGET_OS_OSX
-@interface AsyncGLViewController : UIViewController
+@interface CelestiaRenderViewController : UIViewController
 #else
-@interface AsyncGLViewController : NSViewController
+@interface CelestiaRenderViewController : NSViewController
 #endif
 
 @property (nonatomic) BOOL pauseOnWillResignActive;
 @property (nonatomic) BOOL resumeOnDidBecomeActive;
 @property (nonatomic, getter=isPaused) BOOL paused;
-@property (nonatomic, nullable) AsyncGLView *glView;
+@property (nonatomic, nullable) CelestiaRenderView *glView;
 
 // Experimental, opt-in rendering without a visible window, including during
 // app inactivity. Set on main; defaults to NO. Uses an independent frame clock
@@ -37,7 +38,7 @@ NS_ASSUME_NONNULL_BEGIN
 // background OpenGL/Metal permission on iOS.
 @property (nonatomic) BOOL rendersWhileOffscreen;
 
-- (instancetype)initWithMSAAEnabled:(BOOL)msaaEnabled initialFrameRate:(NSInteger)frameRate executor:(AsyncGLExecutor *)executor NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithMSAAEnabled:(BOOL)msaaEnabled initialFrameRate:(NSInteger)frameRate executor:(CelestiaRenderExecutor *)executor NS_DESIGNATED_INITIALIZER;
 + (instancetype)new NS_UNAVAILABLE;
 - (instancetype)init NS_UNAVAILABLE;
 - (instancetype)initWithNibName:(nullable NSString *)nibNameOrNil bundle:(nullable NSBundle *)nibBundleOrNil NS_UNAVAILABLE;

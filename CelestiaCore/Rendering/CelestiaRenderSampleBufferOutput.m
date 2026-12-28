@@ -7,13 +7,13 @@
 
 #if !TARGET_OS_VISION
 
-#import "AsyncGLSampleBufferOutput.h"
+#import "CelestiaRenderSampleBufferOutput.h"
 
 @import CoreVideo;
 #include <math.h>
 #include <string.h>
 
-@interface AsyncGLPendingSample : NSObject {
+@interface CelestiaRenderPendingSample : NSObject {
 @public
     CVPixelBufferRef pixelBuffer;
     EGLDisplay display;
@@ -26,15 +26,15 @@
 - (void)clear;
 @end
 
-@implementation AsyncGLPendingSample
+@implementation CelestiaRenderPendingSample
 - (void)clear {
     if (bound) {
         if (!eglReleaseTexImage(display, surface, EGL_BACK_BUFFER))
-            NSLog(@"AsyncGL sample-buffer texture cleanup failed: %d", eglGetError());
+            NSLog(@"CelestiaRender sample-buffer texture cleanup failed: %d", eglGetError());
         glFinish();
     }
     if (surface != EGL_NO_SURFACE && !eglDestroySurface(display, surface))
-        NSLog(@"AsyncGL sample-buffer surface cleanup failed: %d", eglGetError());
+        NSLog(@"CelestiaRender sample-buffer surface cleanup failed: %d", eglGetError());
     if (texture != 0)
         glDeleteTextures(1, &texture);
     bound = NO;
@@ -49,7 +49,7 @@
 }
 @end
 
-@implementation AsyncGLSampleBufferOutput {
+@implementation CelestiaRenderSampleBufferOutput {
     CGSize _maximumSize;
     void (^_handler)(CMSampleBufferRef);
     EGLDisplay _display;
@@ -60,7 +60,7 @@
     GLuint _captureTexture;
     GLuint _captureFramebuffer;
     GLuint _outputFramebuffer;
-    NSMutableArray<AsyncGLPendingSample *> *_pending;
+    NSMutableArray<CelestiaRenderPendingSample *> *_pending;
     BOOL _failed;
 }
 
@@ -74,7 +74,7 @@
 }
 
 - (BOOL)fail:(NSString *)operation code:(NSInteger)code {
-    NSLog(@"AsyncGL sample-buffer output failed during %@: %ld", operation, (long)code);
+    NSLog(@"CelestiaRender sample-buffer output failed during %@: %ld", operation, (long)code);
     _failed = YES;
     return NO;
 }
@@ -90,7 +90,7 @@
 
 - (BOOL)deliverCompletedFrames {
     while (_pending.count > 0) {
-        AsyncGLPendingSample *frame = _pending.firstObject;
+        CelestiaRenderPendingSample *frame = _pending.firstObject;
         GLenum status = glClientWaitSync(frame->fence, 0, 0);
         if (status == GL_TIMEOUT_EXPIRED)
             break;
@@ -191,7 +191,7 @@
 - (BOOL)captureFramebuffer:(GLuint)framebuffer size:(CGSize)size {
     if (![self prepareForSize:size])
         return NO;
-    AsyncGLPendingSample *frame = [AsyncGLPendingSample new];
+    CelestiaRenderPendingSample *frame = [CelestiaRenderPendingSample new];
     NSDictionary *limits = @{(id)kCVPixelBufferPoolAllocationThresholdKey: @4};
     CVReturn result = CVPixelBufferPoolCreatePixelBufferWithAuxAttributes(kCFAllocatorDefault, _pool,
         (__bridge CFDictionaryRef)limits, &frame->pixelBuffer);
@@ -297,7 +297,7 @@
 - (void)clear {
     if (_pending.count > 0)
         glFinish();
-    for (AsyncGLPendingSample *frame in _pending) {
+    for (CelestiaRenderPendingSample *frame in _pending) {
         if (frame->fence != NULL)
             glDeleteSync(frame->fence);
         frame->fence = NULL;
