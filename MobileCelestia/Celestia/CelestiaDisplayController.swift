@@ -7,7 +7,6 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
-import AsyncGL
 import CelestiaCore
 import CelestiaFoundation
 import CelestiaUI
@@ -78,11 +77,6 @@ class CelestiaDisplayController: AsyncGLViewController {
         userDefaults: UserDefaults,
         featureFlags: FeatureFlags
     ) {
-#if targetEnvironment(macCatalyst)
-        let api = AsyncGLAPI.openGLCore41
-#else
-        let api = AsyncGLAPI.openGLES3
-#endif
         self.subscriptionManager = subscriptionManager
         self.resourceManager = resourceManager
         self.core = core
@@ -91,7 +85,7 @@ class CelestiaDisplayController: AsyncGLViewController {
         self.useSystemFonts = featureFlags.systemFonts
         self.meshLod = featureFlags.meshLod
         self.useInteractionInertia = featureFlags.interactionInertia
-        super.init(msaaEnabled: msaaEnabled, initialFrameRate: frameRate, api: api, multiThreaded: false, executor: executor)
+        super.init(msaaEnabled: msaaEnabled, initialFrameRate: frameRate, executor: executor)
 
         if #available(iOS 17, *) {
             registerForTraitChanges([UITraitDisplayScale.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in

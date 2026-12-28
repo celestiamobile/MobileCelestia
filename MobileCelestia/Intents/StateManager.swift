@@ -9,7 +9,6 @@
 // of the License, or (at your option) any later version.
 //
 
-import AsyncGL
 import CelestiaCore
 import CelestiaFoundation
 import CelestiaUI

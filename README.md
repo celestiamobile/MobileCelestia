@@ -4,6 +4,17 @@
 
 This is the repo that hosts Celestia for iOS/iPadOS and macOS, a real-time space simulation that lets you experience our universe in three dimensions.
 
+Rendering uses ANGLE's Metal backend through OpenGL ES 3 on iOS, Mac Catalyst,
+and macOS.
+The project depends directly on the
+[angle-apple](https://github.com/celestiamobile/angle-apple) Swift package and
+uses the ANGLE variant of libepoxy from the prebuilt dependencies.
+The asynchronous rendering controller, view, and executor are implemented in
+`CelestiaCore/Rendering`; native OpenGL/OpenGL ES contexts are not supported.
+These rendering classes are not exposed or compiled on visionOS.
+The imported rendering implementation retains its
+[MIT license](CelestiaCore/Rendering/AsyncGL-LICENSE).
+
 ## License
 
 This program is free software; you can redistribute it and/or modify it under

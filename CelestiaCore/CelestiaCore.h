@@ -55,3 +55,7 @@ FOUNDATION_EXPORT const unsigned char CelestiaCoreVersionString[];
 #import <CelestiaCore/CelestiaDestination.h>
 
 #import <CelestiaCore/CelestiaFont.h>
+
+#import <CelestiaCore/AsyncGLExecutor.h>
+#import <CelestiaCore/AsyncGLView.h>
+#import <CelestiaCore/AsyncGLViewController.h>

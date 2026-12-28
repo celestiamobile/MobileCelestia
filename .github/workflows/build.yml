@@ -90,20 +90,12 @@ jobs:
         include:
           - sdk: iphoneos
             signing: appStore
-            backend: openGL
-            name: iOS
-          - sdk: iphoneos
-            signing: appStore
             backend: angle
             name: iOS (ANGLE)
           - sdk: macosx
             signing: developerID
             backend: angle
             name: Catalyst (Developer ID, ANGLE)
-          - sdk: macosx
-            signing: developerID
-            backend: openGL
-            name: Catalyst (Developer ID, OpenGL)
           - sdk: macosx
             signing: appStore
             backend: angle
@@ -166,12 +158,6 @@ jobs:
       - name: Checkout cgltf
         run: git -C Celestia submodule update --init -- thirdparty/cgltf
 
-      - name: Apply ANGLE Patches
-        if: matrix.backend == 'angle'
-        run: |
-          cd MobileCelestia
-          git apply patches/angle/mobilecelestia.patch --ignore-whitespace --whitespace=nowarn -3
-
       - name: Checkout Content
         run: |
           cd CelestiaContent
@@ -187,13 +173,6 @@ jobs:
           wget https://github.com/celestiamobile/apple-android-dependencies/releases/download/${{ env.DEPENDENCY_VERSION }}/apple-dependencies.tar.gz -O "$RUNNER_TEMP/apple-dependencies.tar.gz"
           mkdir -p MobileCelestia/libs/dependency
           tar -xzf "$RUNNER_TEMP/apple-dependencies.tar.gz" -C MobileCelestia/libs/dependency
-
-      - name: Use libepoxy with ANGLE
-        if: matrix.backend == 'angle'
-        run: |
-          cd MobileCelestia/libs/dependency
-          rm -rf libepoxy.xcframework
-          mv libepoxy_angle.xcframework libepoxy.xcframework
 
       - name: Running imagemagick
         run: sh $GITHUB_WORKSPACE/MobileCelestia/scripts/downsize_textures.sh

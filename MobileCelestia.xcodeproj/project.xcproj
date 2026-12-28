@@ -18,9 +18,9 @@
   "packages": [
     {
       "kind": "remote",
-      "repository": "https://github.com/celestiamobile/AsyncGL",
+      "repository": "https://github.com/celestiamobile/angle-apple",
       "version": {
-        "version": "4.0.0",
+        "version": "1.1.57",
       },
     }, {
       "kind": "remote",
@@ -60,6 +60,9 @@
             "App/CelestiaSimulation.h",
             "App/CelestiaUniverse.h",
             "CelestiaCore.h",
+            "Rendering/AsyncGLExecutor.h",
+            "Rendering/AsyncGLView.h",
+            "Rendering/AsyncGLViewController.h",
             "Object/CelestiaAstroObject.h",
             "Object/CelestiaBody.h",
             "Object/CelestiaDSO.h",
@@ -89,6 +92,11 @@
           "exclusions": [
             "App/CelestiaObserver+Private.h",
             "config.h",
+            "Rendering/AsyncGLExecutor+Private.h",
+            "Rendering/AsyncGLMirroring.h",
+            "Rendering/AsyncGLSampleBufferOutput.h",
+            "Rendering/AsyncGLView+Private.h",
+            "Rendering/AsyncGL-LICENSE",
           ],
         }, {
           "build-phase": "CelestiaCore/compile-sources",
@@ -900,7 +908,7 @@
         { "path": "libs/dependency/fmt.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/freetype.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/jpeg.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
-        { "path": "libs/dependency/libepoxy.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
+        { "path": "libs/dependency/libepoxy_angle.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libintl.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libpng.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libzip.xcframework", "target-membership": [ "ZipUtils/frameworks" ] },
@@ -979,8 +987,8 @@
       ],
       "package-product-members": [
         {
-          "package": "AsyncGL",
-          "product-name": "AsyncGL",
+          "package": "angle-apple",
+          "product-name": "ANGLE",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "async-request",
@@ -1241,6 +1249,13 @@
         "headers",
         "compile-sources",
         "frameworks",
+      ],
+      "package-product-members": [
+        {
+          "package": "angle-apple",
+          "product-name": "ANGLE",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "CLANG_WARN_DOCUMENTATION_COMMENTS": "NO",

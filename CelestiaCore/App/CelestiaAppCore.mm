@@ -258,6 +258,8 @@ private:
 }
 
 + (BOOL)initGL {
+    celestia::gl::expandRGB8ToRGBA8 = true;
+    celestia::gl::expandLuminanceToRGBA8 = true;
     return static_cast<BOOL>(celestia::gl::init());
 }
 
