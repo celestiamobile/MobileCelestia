@@ -20,7 +20,7 @@
       "kind": "remote",
       "repository": "https://github.com/celestiamobile/AsyncGL",
       "version": {
-        "version": "3.0.1",
+        "version": "4.0.0",
       },
     }, {
       "kind": "remote",
