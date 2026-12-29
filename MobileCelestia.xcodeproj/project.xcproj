@@ -601,6 +601,8 @@
             { "path": "terrain.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "terrainlod.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "terrainlod.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
+            { "path": "terrainmeshshadows.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
+            { "path": "terrainmeshshadows.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "terrainrenderer.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
             { "path": "terrainrenderer.h", "encoding": "utf8", "target-membership": [ "CelestiaCore/headers" ] },
             { "path": "terraintiles.cpp", "encoding": "utf8", "target-membership": [ "CelestiaCore/compile-sources" ] },
