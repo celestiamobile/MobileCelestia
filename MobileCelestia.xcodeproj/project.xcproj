@@ -20,7 +20,7 @@
       "kind": "remote",
       "repository": "https://github.com/celestiamobile/angle-apple",
       "version": {
-        "version": "1.1.57",
+        "version": "1.1.66",
       },
     }, {
       "kind": "remote",
@@ -911,7 +911,7 @@
         { "path": "libs/dependency/fmt.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/freetype.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/jpeg.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
-        { "path": "libs/dependency/libepoxy_angle.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
+        { "path": "libs/dependency/libepoxy.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libintl.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libpng.xcframework", "target-membership": [ "CelestiaCore/frameworks" ] },
         { "path": "libs/dependency/libzip.xcframework", "target-membership": [ "ZipUtils/frameworks" ] },
