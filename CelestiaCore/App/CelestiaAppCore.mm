@@ -294,7 +294,7 @@ private:
 
 - (BOOL)startRendererWithShadowMapSize:(NSInteger)shadowMapSize samples:(NSInteger)samples systemFonts:(BOOL)systemFonts {
     core->setFontProvider(systemFonts ? createCoreTextFontProvider() : nullptr);
-    BOOL success = core->initRenderer(celestia::engine::TextureResolution::medres, true,
+    BOOL success = core->initRenderer(celestia::engine::TextureResolution::medres,
                                      samples > 1 ? static_cast<unsigned int>(samples) : 1u) ? YES : NO;
 
     // start with default values
