@@ -939,12 +939,7 @@
           "run-on-every-build": true,
           "shell": "/bin/sh",
           "script": [
-            "SH_FILE=$SRCROOT/scripts/copy_localized_files.sh",
-            "",
-            "chmod +x $SH_FILE",
-            "",
-            "$SH_FILE",
-            "",
+            "/bin/sh \"$SRCROOT/scripts/copy_localized_files.sh\"",
           ],
         },
         "compile-sources",
