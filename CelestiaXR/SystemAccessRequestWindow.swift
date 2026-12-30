@@ -14,6 +14,7 @@ struct SystemAccessRequestWindow: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isPresented = true
 
+    let scriptPath: String
     var decision: (Bool) -> Void
 
     var body: some View {
@@ -29,7 +30,7 @@ struct SystemAccessRequestWindow: View {
                         decision(false)
                     }
                 }, message: {
-                    Text(CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access"))
+                    Text(scriptPath + "\n\n" + CelestiaString("This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\nDo you trust the script and want to allow this?", comment: "Alert message for scripts requesting system access"))
                 })
             .onChange(of: isPresented) { _, newValue in
                 if !newValue {

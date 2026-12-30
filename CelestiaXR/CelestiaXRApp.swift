@@ -125,8 +125,8 @@ struct CelestiaXRApp: App {
                     appDefaultsPath:defaultConfigPlistPath,
                     antiAliasing: defaults[.presentationMSAA] == true,
                     useMixedImmersion: useMixedImmersion,
-                    srgbRendering: defaults[.srgbRendering] == true,
                     shadowMapSize: defaults[.shadowMapSize] ?? 0,
+                    meshLod: featureFlags.meshLod,
                     systemFonts: featureFlags.systemFonts
                 )
             )
@@ -245,6 +245,11 @@ struct CelestiaXRApp: App {
 
             openWindow(id: "SystemAccessRequestWindow")
         }
+        .onChange(of: renderer.textRequest?.id) { _, id in
+            if let id {
+                openWindow(id: "AlertWindow", value: AlertContent.scriptInput(id))
+            }
+        }
 
         WindowGroup(id: "Tool") {
             ToolView(
@@ -344,7 +349,7 @@ struct CelestiaXRApp: App {
         .defaultSize(CGSize(width: 1, height: 1))
 
         WindowGroup(id: "SystemAccessRequestWindow") {
-            SystemAccessRequestWindow { granted in
+            SystemAccessRequestWindow(scriptPath: renderer.systemAccessRequest?.scriptPath ?? "") { granted in
                 guard let request = renderer.systemAccessRequest else { return }
                 renderer.systemAccessRequest = nil
                 request.granted = granted

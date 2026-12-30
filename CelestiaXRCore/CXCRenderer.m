@@ -63,7 +63,7 @@
 @property (nonatomic) CGSize currentPhysicalSize;
 
 @property (nonatomic) BOOL antiAliasing;
-@property (nonatomic) BOOL srgbRendering;
+@property (nonatomic) BOOL meshLod;
 @property (nonatomic) BOOL systemFonts;
 @property (nonatomic) NSInteger shadowMapSize;
 @property (nonatomic) BOOL useMixedImmersion;
@@ -72,7 +72,7 @@
 
 @implementation CXCRenderer
 
-- (instancetype)initWithResourceFolderPath:(NSString *)resourceFolderPath configFilePath:(NSString *)configFilePath extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks userDefaults:(NSUserDefaults *)userDefaults appDefaultsPath:(nullable NSString *)appDefaultsPath antiAliasing:(BOOL)antiAliasing useMixedImmersion:(BOOL)useMixedImmersion srgbRendering:(BOOL)srgbRendering shadowMapSize:(NSInteger)shadowMapSize systemFonts:(BOOL)systemFonts {
+- (instancetype)initWithResourceFolderPath:(NSString *)resourceFolderPath configFilePath:(NSString *)configFilePath extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks userDefaults:(NSUserDefaults *)userDefaults appDefaultsPath:(nullable NSString *)appDefaultsPath antiAliasing:(BOOL)antiAliasing useMixedImmersion:(BOOL)useMixedImmersion shadowMapSize:(NSInteger)shadowMapSize meshLod:(BOOL)meshLod systemFonts:(BOOL)systemFonts {
     self = [super init];
     if (self) {
         _renderResource = [[CXCRenderResource alloc] init];
@@ -108,7 +108,7 @@
         _currentTime = 0;
 
         _antiAliasing = antiAliasing;
-        _srgbRendering = srgbRendering;
+        _meshLod = meshLod;
         _systemFonts = systemFonts;
         _shadowMapSize = shadowMapSize;
 
@@ -285,7 +285,7 @@
     }
     _extraDirectories = validExtraDirectories;
 
-    if (![_appCore startSimulationWithConfigFileName:_configFilePath extraDirectories:validExtraDirectories luaHooks:_luaHooks progressReporter:^(NSString * _Nonnull progress) {
+    if (![_appCore startSimulationWithConfigFileName:_configFilePath extraDirectories:validExtraDirectories luaHooks:_luaHooks meshLod:_meshLod progressReporter:^(NSString * _Nonnull progress) {
         void (^updater)(NSString * _Nonnull) = [self fileNameUpdater];
         if (updater != nil)
             updater(progress);
@@ -295,7 +295,7 @@
         [fileManager changeCurrentDirectoryPath:oldCurrentDirectory];
         return NO;
     }
-    if (![_appCore startRendererWithSRGBRendering:_srgbRendering shadowMapSize:_shadowMapSize samples:[_userDefaults boolForKey:@"sceneMSAA"] ? 4 : 1 systemFonts:_systemFonts]) {
+    if (![_appCore startRendererWithShadowMapSize:_shadowMapSize samples:[_userDefaults boolForKey:@"sceneMSAA"] ? 4 : 1 systemFonts:_systemFonts]) {
         NSLog(@"Error preparing Celestia renderer");
         [self cleanupCelestia];
         [fileManager changeCurrentDirectoryPath:oldCurrentDirectory];

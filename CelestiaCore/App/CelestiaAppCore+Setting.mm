@@ -437,11 +437,11 @@ OBSERVERMETHODS(AlignCameraToSurfaceOnLand);
 }
 
 - (BOOL)mixedImmersion {
-    return static_cast<BOOL>(core->getRenderer()->getMixedImmersion());
+    return static_cast<BOOL>(core->getRenderer()->getTransparentBackground());
 }
 
 - (void)setMixedImmersion:(BOOL)mixedImmersion {
-    core->getRenderer()->setMixedImmersion(static_cast<bool>(mixedImmersion));
+    core->getRenderer()->setTransparentBackground(static_cast<bool>(mixedImmersion));
 }
 
 // Time settings

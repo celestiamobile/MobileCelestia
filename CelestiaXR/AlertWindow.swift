@@ -14,6 +14,7 @@ enum AlertContent: Codable, Hashable {
     case information(text: String)
     case celURL(url: URL)
     case celScript(url: URL)
+    case scriptInput(UUID)
 }
 
 struct AlertWindow: View {
@@ -22,10 +23,26 @@ struct AlertWindow: View {
     @Environment(XRRenderer.self) private var renderer
     @Environment(\.dismiss) private var dismiss
     @State private var isPresented = true
+    @State private var input = ""
 
     var body: some View {
         Group {
             switch content {
+            case .scriptInput(let id):
+                if let request = renderer.textRequest, request.id == id {
+                    Color.clear
+                        .onAppear { input = request.initial }
+                        .alert(CelestiaString("Script Input", comment: "Alert title for script text requests"), isPresented: $isPresented) {
+                            TextField(request.placeholder, text: $input)
+                            Button(CelestiaString("OK", comment: "")) { renderer.finishTextRequest(id, value: input) }
+                            Button(CelestiaString("Cancel", comment: ""), role: .cancel) { renderer.finishTextRequest(id, value: nil) }
+                        } message: {
+                            Text(request.detail)
+                        }
+                        .onDisappear { renderer.finishTextRequest(id, value: nil) }
+                } else {
+                    Color.clear.onAppear { dismiss() }
+                }
             case .information(let text):
                 Color.clear
                     .alert(text, isPresented: $isPresented) {

@@ -20,10 +20,12 @@ extension RendererStatus: @unchecked @retroactive Sendable {}
 extension AppState: @unchecked @retroactive Sendable {}
 
 final class SystemAccessRequest: NSObject, @unchecked Sendable {
+    let scriptPath: String
     var granted: Bool
     let dispatchGroup: DispatchGroup
 
-    init(granted: Bool, dispatchGroup: DispatchGroup) {
+    init(scriptPath: String, granted: Bool, dispatchGroup: DispatchGroup) {
+        self.scriptPath = scriptPath
         self.granted = granted
         self.dispatchGroup = dispatchGroup
     }
@@ -45,6 +47,14 @@ final class SystemAccessRequest: NSObject, @unchecked Sendable {
 
     var alertMessage: String?
     var systemAccessRequest: SystemAccessRequest?
+    struct TextRequest: Identifiable {
+        let id = UUID()
+        let detail: String
+        let placeholder: String
+        let initial: String
+        let completion: (String?) -> Void
+    }
+    private(set) var textRequest: TextRequest?
 
     @ObservationIgnored
     private var eventFocusDirection: Vector3D?
@@ -175,15 +185,33 @@ final class SystemAccessRequest: NSObject, @unchecked Sendable {
         }
     }
 
-    nonisolated func celestiaAppCoreRequestSystemAccess() -> Bool {
+    nonisolated func requestSystemAccess(scriptPath: String) -> Bool {
+        guard !Thread.isMainThread else { return false }
         let dispatchGroup = DispatchGroup()
-        let request = SystemAccessRequest(granted: false, dispatchGroup: dispatchGroup)
+        let request = SystemAccessRequest(scriptPath: scriptPath, granted: false, dispatchGroup: dispatchGroup)
         dispatchGroup.enter()
         Task { @MainActor in
             self.systemAccessRequest = request
         }
         dispatchGroup.wait()
         return request.granted
+    }
+
+    func requestText(scriptPath: String, title: String, message: String, placeholder: String, initial: String, completion: @escaping (String?) -> Void) -> (() -> Void)? {
+        guard rendererStatus == .rendering, textRequest == nil else {
+            completion(nil)
+            return nil
+        }
+        let detail = [scriptPath, title, message].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let request = TextRequest(detail: detail, placeholder: placeholder, initial: initial, completion: completion)
+        textRequest = request
+        return { [weak self, id = request.id] in self?.finishTextRequest(id, value: nil) }
+    }
+
+    func finishTextRequest(_ id: UUID, value: String?) {
+        guard let request = textRequest, request.id == id else { return }
+        textRequest = nil
+        request.completion(value)
     }
 
     nonisolated func celestiaAppCoreWatchedFlagsDidChange(_ changedFlags: WatcherFlags) {}

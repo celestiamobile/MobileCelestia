@@ -1390,7 +1390,7 @@
       ],
       "package-product-members": [
         {
-          "package": "AsyncGL",
+          "package": "angle-apple",
           "product-name": "ANGLE",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -1445,7 +1445,7 @@
       ],
       "package-product-members": [
         {
-          "package": "AsyncGL",
+          "package": "angle-apple",
           "product-name": "ANGLE",
           "build-phase": { "build-phase": "frameworks" },
         },
