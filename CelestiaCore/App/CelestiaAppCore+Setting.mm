@@ -395,9 +395,6 @@ FEATUREMETHODS(Other)
 - (NSInteger)cloudSegmentCount { return static_cast<NSInteger>(core->getRenderer()->getCloudSegmentCount()); }
 - (void)setCloudSegmentCount:(NSInteger)value { core->getRenderer()->setCloudSegmentCount(static_cast<unsigned int>(value)); }
 
-- (BOOL)separateRayleighMieScaleHeights { return static_cast<BOOL>(core->getRenderer()->getSeparateRayleighMieScaleHeights()); }
-- (void)setSeparateRayleighMieScaleHeights:(BOOL)value { core->getRenderer()->setSeparateRayleighMieScaleHeights(static_cast<bool>(value)); }
-
 // Overlay Settings
 
 - (NSInteger)hudDetail { return core->getHudDetail(); }

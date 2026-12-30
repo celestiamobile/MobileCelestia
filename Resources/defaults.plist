@@ -24,8 +24,6 @@
 		<integer>1</integer>
 		<key>sceneMSAA</key>
 		<false/>
-		<key>separateRayleighMieScaleHeights</key>
-		<integer>0</integer>
 		<key>showAsteroidLabels</key>
 		<integer>0</integer>
 		<key>showAsteroidOrbits</key>

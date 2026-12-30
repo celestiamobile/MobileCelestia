@@ -216,7 +216,6 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 
 @property NSInteger atmosphereSegmentCount;
 @property NSInteger cloudSegmentCount;
-@property BOOL separateRayleighMieScaleHeights;
 
 @property CelestiaMeasurementSystem measurementSystem;
 @property CelestiaTemperatureScale temperatureScale;

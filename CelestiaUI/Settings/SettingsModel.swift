@@ -1282,16 +1282,6 @@ public func rendererQualitySetting(displayItems: [SettingItem]) -> SettingItem {
                     item: AssociatedSelectionSingleItem(key: "cloudSegmentCount", options: segmentCountOptions, defaultOption: 2)
                 )
             ),
-            SettingItem(
-                name: CelestiaString("Separate Rayleigh and Mie Scale Heights", comment: "Atmosphere rendering quality setting"),
-                associatedItem: .checkmark(
-                    item: AssociatedCheckmarkItem(
-                        name: CelestiaString("Separate Rayleigh and Mie Scale Heights", comment: "Atmosphere rendering quality setting"),
-                        key: "separateRayleighMieScaleHeights",
-                        representation: .switch
-                    )
-                )
-            ),
         ],
         footer: nil
     ))
