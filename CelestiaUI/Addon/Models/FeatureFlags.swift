@@ -15,18 +15,21 @@ public struct FeatureFlags: Sendable {
     public let interactionInertia: Bool
     public let sheetCloseButton: Bool
     public let meshLod: Bool
+    public let reverseZ: Bool
 
     public init(
         dummy: Bool = false,
         systemFonts: Bool = false,
         interactionInertia: Bool = false,
         sheetCloseButton: Bool = false,
-        meshLod: Bool = false
+        meshLod: Bool = false,
+        reverseZ: Bool = false
     ) {
         self.dummy = dummy
         self.systemFonts = systemFonts
         self.interactionInertia = interactionInertia
         self.sheetCloseButton = sheetCloseButton
         self.meshLod = meshLod
+        self.reverseZ = reverseZ
     }
 }

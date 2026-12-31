@@ -272,6 +272,10 @@ private:
 }
 
 - (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks meshLod:(BOOL)meshLod progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
+    return [self startSimulationWithConfigFileName:configFileName extraDirectories:extraDirectories luaHooks:luaHooks meshLod:meshLod reverseZ:NO progressReporter:reporter];
+}
+
+- (BOOL)startSimulationWithConfigFileName:(NSString *)configFileName extraDirectories:(NSArray<NSString *> *)extraDirectories luaHooks:(NSArray<NSString *> *)luaHooks meshLod:(BOOL)meshLod reverseZ:(BOOL)reverseZ progressReporter:(void (NS_NOESCAPE ^)(NSString *))reporter {
 
     AppCoreProgressWatcher watcher(reporter);
 
@@ -285,7 +289,7 @@ private:
         hooks.emplace_back([obj UTF8String]);
     }];
 
-    bool success = core->initSimulation(configFile, extras, hooks, &watcher, meshLod);
+    bool success = core->initSimulation(configFile, extras, hooks, &watcher, meshLod, {}, reverseZ ? std::optional{true} : std::nullopt);
     if (success) {
         _initialized = YES;
     }

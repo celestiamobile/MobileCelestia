@@ -34,6 +34,7 @@ class CelestiaDisplayController: RenderViewController {
     private nonisolated(unsafe) var isLoaded = false
     private nonisolated let useSystemFonts: Bool
     private nonisolated let meshLod: Bool
+    private nonisolated let reverseZ: Bool
     private nonisolated let useInteractionInertia: Bool
     private var isInBackground = false
 
@@ -84,6 +85,7 @@ class CelestiaDisplayController: RenderViewController {
         self.userDefaults = userDefaults
         self.useSystemFonts = featureFlags.systemFonts
         self.meshLod = featureFlags.meshLod
+        self.reverseZ = featureFlags.reverseZ
         self.useInteractionInertia = featureFlags.interactionInertia
         super.init(msaaEnabled: msaaEnabled, initialFrameRate: frameRate, executor: executor)
 
@@ -284,7 +286,7 @@ extension CelestiaDisplayController {
             FileManager.default.changeCurrentDirectoryPath(self.dataDirectoryURL.url.path)
             AppCore.setLocaleDirectory(self.dataDirectoryURL.url.appendingPathComponent("locale").path)
 
-            guard self.core.startSimulation(configFileName: self.configFileURL.url.path, extraDirectories: [UserDefaults.extraDirectory].compactMap{$0?.path}, luaHooks: resourceManager.installedLuaHooks(), meshLod: meshLod, progress: { (st) in
+            guard self.core.startSimulation(configFileName: self.configFileURL.url.path, extraDirectories: [UserDefaults.extraDirectory].compactMap{$0?.path}, luaHooks: resourceManager.installedLuaHooks(), meshLod: meshLod, reverseZ: reverseZ, progress: { (st) in
                 delegate?.celestiaDisplayController(self, loadingStatusUpdated: st)
             }) else {
                 shouldRetry = delegate?.celestiaDisplayControllerLoadingFailedShouldRetry(self) ?? false
