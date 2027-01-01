@@ -176,6 +176,7 @@ typedef NS_ENUM(NSInteger, CelestiaLayoutDirection) {
 
 @property NSInteger toneMapping;
 @property float bloomStrength;
+@property float bloomRadius;
 @property NSInteger exposureMode;
 @property float cameraExposureEV;
 @property float autoExposureCompensation;

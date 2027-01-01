@@ -95,6 +95,8 @@ extension SettingCommonViewController {
         switch condition {
         case let .coreInteger(key, expectedValue):
             return (core.value(forKey: key) as? Int) == expectedValue
+        case let .corePositive(key):
+            return (core.value(forKey: key) as? Double ?? 0) > 0
         case let .all(conditions):
             return conditions.allSatisfy(isSatisfied)
         case let .any(conditions):
@@ -137,6 +139,15 @@ extension SettingCommonViewController {
                         $0.setValue(transformed, forKey: key)
                     }
                     self.userDefaults.set(transformed, forKey: key)
+                    if item.hasLogarithmicOff {
+                        let section = indexPath.section
+                        let rows = self.item.sections[section].rows.filter(self.isVisible)
+                        if rows.count != self.visibleRowsBySection[section].count {
+                            self.visibleRowsBySection[section] = rows
+                            self.collectionView.reloadSections(IndexSet(integer: section))
+                            return
+                        }
+                    }
                     if let cell, self.collectionView.indexPath(for: cell) == indexPath {
                         self.collectionView.reconfigureItems(at: [indexPath])
                     }
