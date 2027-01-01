@@ -297,6 +297,10 @@ FEATUREMETHODS(Other)
 - (void)setBloomStrength:(float)value { core->getRenderer()->setBloomStrength(value); }
 - (float)bloomRadius { return core->getRenderer()->getBloomRadius(); }
 - (void)setBloomRadius:(float)value { core->getRenderer()->setBloomRadius(value); }
+- (BOOL)diffractionSpikes { return core->getRenderer()->getDiffractionSpikes(); }
+- (void)setDiffractionSpikes:(BOOL)value { core->getRenderer()->setDiffractionSpikes(value); }
+- (BOOL)lensFlare { return core->getRenderer()->getLensFlare(); }
+- (void)setLensFlare:(BOOL)value { core->getRenderer()->setLensFlare(value); }
 
 - (NSInteger)exposureMode { return static_cast<NSInteger>(core->getRenderer()->getExposureMode()); }
 - (void)setExposureMode:(NSInteger)value {

@@ -190,6 +190,10 @@
 		<real>0.0</real>
 		<key>bloomRadius</key>
 		<real>0.5</real>
+		<key>diffractionSpikes</key>
+		<false/>
+		<key>lensFlare</key>
+		<false/>
 		<key>exposureMode</key>
 		<integer>0</integer>
 		<key>cameraExposureEV</key>

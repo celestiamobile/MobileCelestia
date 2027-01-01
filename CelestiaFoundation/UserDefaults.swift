@@ -25,6 +25,8 @@ public enum UserDefaultsKey: String, Sendable {
     case labSheetCloseButton
     case labMeshLod
     case labReverseZ
+    case labDiffractionSpikes
+    case labLensFlare
 
     case gameControllerRemapA
     case gameControllerRemapB

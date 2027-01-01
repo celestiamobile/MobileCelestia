@@ -184,7 +184,7 @@ func mainSetting(featureFlags: FeatureFlags) -> [SettingSection] {
                     )
                 ),
             ]),
-            outputRenderSetting(),
+            outputRenderSetting(featureFlags: featureFlags),
         ]),
         advancedSettings(extraItems: advanceSettingExtraItems(featureFlags: featureFlags)),
     ]

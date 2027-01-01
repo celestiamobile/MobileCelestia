@@ -86,6 +86,15 @@ extension SettingCommonViewController {
         collectionView.reloadData()
     }
 
+    @discardableResult
+    private func refreshSectionIfRowCountChanged(_ section: Int) -> Bool {
+        let rows = item.sections[section].rows.filter(isVisible)
+        guard rows.count != visibleRowsBySection[section].count else { return false }
+        visibleRowsBySection[section] = rows
+        collectionView.reloadSections(IndexSet(integer: section))
+        return true
+    }
+
     private func isVisible(_ item: SettingItem) -> Bool {
         guard let condition = item.visibilityCondition else { return true }
         return isSatisfied(condition)
@@ -95,6 +104,8 @@ extension SettingCommonViewController {
         switch condition {
         case let .coreInteger(key, expectedValue):
             return (core.value(forKey: key) as? Int) == expectedValue
+        case let .coreEnabled(key):
+            return core.value(forKey: key) as? Bool ?? false
         case let .corePositive(key):
             return (core.value(forKey: key) as? Double ?? 0) > 0
         case let .all(conditions):
@@ -139,15 +150,7 @@ extension SettingCommonViewController {
                         $0.setValue(transformed, forKey: key)
                     }
                     self.userDefaults.set(transformed, forKey: key)
-                    if item.hasLogarithmicOff {
-                        let section = indexPath.section
-                        let rows = self.item.sections[section].rows.filter(self.isVisible)
-                        if rows.count != self.visibleRowsBySection[section].count {
-                            self.visibleRowsBySection[section] = rows
-                            self.collectionView.reloadSections(IndexSet(integer: section))
-                            return
-                        }
-                    }
+                    if item.hasLogarithmicOff && self.refreshSectionIfRowCountChanged(indexPath.section) { return }
                     if let cell, self.collectionView.indexPath(for: cell) == indexPath {
                         self.collectionView.reconfigureItems(at: [indexPath])
                     }
@@ -180,6 +183,7 @@ extension SettingCommonViewController {
                             $0.setValue(newValue, forKey: item.key)
                         }
                         self.userDefaults.setValue(newValue, forKey: item.key)
+                        self.refreshSectionIfRowCountChanged(indexPath.section)
                     }
                 }, for: .valueChanged)
                 accessories = [.customView(configuration: UICellAccessory.CustomViewConfiguration(customView: toggle, placement: .trailing(displayed: .always)))]

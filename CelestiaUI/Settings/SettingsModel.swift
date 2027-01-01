@@ -61,6 +61,7 @@ public struct SettingItem: Sendable {
 
 public indirect enum SettingVisibilityCondition: Sendable {
     case coreInteger(key: String, equals: Int)
+    case coreEnabled(key: String)
     case corePositive(key: String)
     case all([SettingVisibilityCondition])
     case any([SettingVisibilityCondition])
@@ -1582,8 +1583,11 @@ func labSettings(title: String) -> SettingCommonItem {
     ])
 }
 
-public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = []) -> SettingItem {
+public func outputRenderSetting(featureFlags: FeatureFlags = .init(), extraSections: [AssociatedCommonItem.Section] = []) -> SettingItem {
     let autoExposure = SettingVisibilityCondition.coreInteger(key: "exposureMode", equals: 2)
+    let bloomEnabled = SettingVisibilityCondition.corePositive(key: "bloomStrength")
+    let spikes = CelestiaString("Diffraction Spikes", comment: "Output rendering setting")
+    let flare = CelestiaString("Lens Flare", comment: "Output rendering setting")
     let sections = [
         AssociatedCommonItem.Section(header: nil, rows: [
             SettingItem(
@@ -1628,9 +1632,19 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
                 name: CelestiaString("Bloom Radius", comment: "Output rendering setting"),
                 subtitle: CelestiaString("Higher values spread the glow farther from bright objects.", comment: "Bloom radius description"),
                 associatedItem: .slider(item: AssociatedSliderItem(key: "bloomRadius", minValue: 0, maxValue: 0.9, step: 0.01)),
-                visibilityCondition: .corePositive(key: "bloomStrength")
+                visibilityCondition: bloomEnabled
             ),
-        ], footer: nil),
+            featureFlags.diffractionSpikes ? SettingItem(
+                name: spikes,
+                associatedItem: .checkmark(item: .init(name: spikes, key: "diffractionSpikes", representation: .switch)),
+                visibilityCondition: bloomEnabled
+            ) : nil,
+            featureFlags.diffractionSpikes && featureFlags.lensFlare ? SettingItem(
+                name: flare,
+                associatedItem: .checkmark(item: .init(name: flare, key: "lensFlare", representation: .switch)),
+                visibilityCondition: .all([bloomEnabled, .coreEnabled(key: "diffractionSpikes")])
+            ) : nil,
+        ].compactMap { $0 }, footer: nil),
         AssociatedCommonItem.Section(header: CelestiaString("Camera Exposure (Experimental)", comment: "Output rendering settings"), rows: [
             SettingItem(
                 name: CelestiaString("Exposure Mode", comment: "Camera exposure setting"),

@@ -20,7 +20,9 @@ public final class FeatureFlagsManager: @unchecked Sendable {
         ("interactionInertia", .labInteractionInertia),
         ("sheetCloseButton", .labSheetCloseButton),
         ("meshLod", .labMeshLod),
-        ("reverseZ", .labReverseZ)
+        ("reverseZ", .labReverseZ),
+        ("diffractionSpikes", .labDiffractionSpikes),
+        ("lensFlare", .labLensFlare)
     ]
     private static let flagKeys = ["dummy"] + labFlags.map { $0.name }
 
@@ -101,7 +103,9 @@ public final class FeatureFlagsManager: @unchecked Sendable {
             interactionInertia: json["interactionInertia"] as? Bool ?? false,
             sheetCloseButton: json["sheetCloseButton"] as? Bool ?? false,
             meshLod: json["meshLod"] as? Bool ?? false,
-            reverseZ: json["reverseZ"] as? Bool ?? false
+            reverseZ: json["reverseZ"] as? Bool ?? false,
+            diffractionSpikes: json["diffractionSpikes"] as? Bool ?? false,
+            lensFlare: json["lensFlare"] as? Bool ?? false
         )
     }
 
