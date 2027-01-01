@@ -303,7 +303,7 @@ private extension SearchViewController {
             let results: [SearchResult] = await executor.get { core in
                 paths.compactMap { path in
                     let selection = core.simulation.findObject(from: path)
-                    guard selection.isSelectable else { return nil }
+                    guard !selection.isEmpty else { return nil }
                     return SearchResult(name: core.simulation.universe.name(for: selection), selection: selection)
                 }
             }
@@ -371,7 +371,7 @@ extension SearchViewController {
         let results: (completions: [SearchResult], fullMatch: Selection) = await executor.get { core in
             let completions = core.simulation.completion(for: text)
             let fullMatch = core.simulation.findObject(from: text)
-            return (completions.map { SearchResult(name: $0.name, selection: $0.selection) }, fullMatch.isSelectable ? fullMatch : Selection())
+            return (completions.map { SearchResult(name: $0.name, selection: $0.selection) }, fullMatch)
         }
         return ([SearchResultSection(section: .main, results: results.completions)], results.fullMatch)
     }

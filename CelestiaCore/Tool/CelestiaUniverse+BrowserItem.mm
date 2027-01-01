@@ -129,32 +129,32 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
                     subItem = resultDictionary;
                     break;
             }
-            [subItem setObject:item forKey:name];
+            [subItem setObject:item forKey:uniqueBrowserKey(subItem, name)];
         }
 
         if (planets) {
             NSString *name = [NSString stringWithUTF8String:_("Planets")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:planets] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:planets] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (dwarfPlanets) {
             NSString *name = [NSString stringWithUTF8String:_("Dwarf Planets")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:dwarfPlanets] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:dwarfPlanets] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (minorMoons) {
             NSString *name = [NSString stringWithUTF8String:_("Minor Moons")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:minorMoons] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:minorMoons] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (asteroids) {
             NSString *name = [NSString stringWithUTF8String:_("Asteroids")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:asteroids] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:asteroids] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (comets) {
             NSString *name = [NSString stringWithUTF8String:_("Comets")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:comets] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:comets] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (spacecrafts) {
             NSString *name = [NSString stringWithUTF8String:_("Spacecraft")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         addSurfaceFeatures(resultDictionary, surfaceFeatures);
     }
@@ -225,20 +225,20 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
                     subItem = resultDictionary;
                     break;
             }
-            [subItem setObject:item forKey:name];
+            [subItem setObject:item forKey:uniqueBrowserKey(subItem, name)];
         }
 
         if (minorMoons) {
             NSString *name = [NSString stringWithUTF8String:_("Minor Moons")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:minorMoons] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:minorMoons] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (comets) {
             NSString *name = [NSString stringWithUTF8String:_("Comets")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:comets] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:comets] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         if (spacecrafts) {
             NSString *name = [NSString stringWithUTF8String:_("Spacecraft")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
         addSurfaceFeatures(resultDictionary, surfaceFeatures);
     }
@@ -259,7 +259,7 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
         }
         if ([locationDictionary count] > 0) {
             NSString *name = [NSString stringWithUTF8String:_("Locations")];
-            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:locationDictionary] forKey:name];
+            [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:locationDictionary] forKey:uniqueBrowserKey(resultDictionary, name)];
         }
     }
 
