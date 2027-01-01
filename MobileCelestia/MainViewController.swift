@@ -1396,7 +1396,7 @@ Device Model: \(model)
     }
 
     private func showSubsystem(with selection: Selection) {
-        guard let entry = selection.object else { return }
+        guard selection.isSelectable, let entry = selection.object else { return }
         let browserItem = BrowserItem(name: core.simulation.universe.name(for: selection), alternativeName: nil, catEntry: entry, provider: core.simulation.universe)
         let controller = SubsystemBrowserCoordinatorViewController(item: browserItem, selection: { [unowned self] (selection) -> UIViewController in
             return self.createSelectionInfoViewController(with: selection, showNavigationTitle: true, backgroundColor: .systemBackground)

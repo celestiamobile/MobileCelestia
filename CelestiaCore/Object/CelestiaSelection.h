@@ -24,6 +24,7 @@ NS_SWIFT_NAME(Selection)
 @interface CelestiaSelection : NSObject
 
 @property (readonly, getter=isEmpty) BOOL empty;
+@property (readonly, getter=isSelectable) BOOL selectable;
 @property (readonly) double radius;
 
 @property (nullable, readonly) CelestiaAstroObject *object;

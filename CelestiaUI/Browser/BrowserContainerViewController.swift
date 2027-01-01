@@ -267,7 +267,8 @@ private extension BrowserContainerViewController {
     nonisolated func createSolBrowserRoot(_ core: AppCore) -> BrowserItem? {
         let simulation = core.simulation
         let universe = simulation.universe
-        if let sol = simulation.findObject(from: "Sol").star {
+        let selection = simulation.findObject(from: "Sol")
+        if selection.isSelectable, let sol = selection.star {
             let item = BrowserPredefinedItem(name: universe.starCatalog.starName(sol, localized: true), alternativeName: CelestiaString("Solar System", comment: "Tab for solar system in Star Browser"), catEntry: sol, provider: universe)
             item.categoryInfo = CategoryInfo(category: "B2E44BE0-9DF7-FAB9-92D4-F8D323D31250", isLeaf: false)
             return item
@@ -336,7 +337,7 @@ private extension BrowserContainerViewController {
         var openClusterItems = [String: BrowserItem]()
 
         let catalog = universe.dsoCatalog
-        for dso in catalog {
+        for dso in catalog where Selection(object: dso).isSelectable {
             let name = catalog.dsoName(dso, localized: true)
 
             switch dso.objectType {

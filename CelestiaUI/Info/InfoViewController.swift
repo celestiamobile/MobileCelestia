@@ -242,7 +242,9 @@ final public class InfoViewController: UICollectionViewController {
             actions.append(.alternateSurfaces)
             contextAlternateSurfaceNames = surfaces
         }
-        actions.append(.subsystem)
+        if selection.isSelectable {
+            actions.append(.subsystem)
+        }
         actions.append(.mark)
 
         return InfoContextObject(

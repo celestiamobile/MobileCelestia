@@ -76,6 +76,10 @@
     return s.empty() ? YES : NO;
 }
 
+- (BOOL)isSelectable {
+    return s.isSelectable();
+}
+
 - (double)radius {
     return s.radius();
 }

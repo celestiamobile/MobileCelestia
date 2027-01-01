@@ -15,6 +15,7 @@
 #import "CelestiaLocation+Private.h"
 
 #include <celutil/gettext.h>
+#include <vector>
 
 static NSString *uniqueBrowserKey(NSDictionary *items, NSString *name) {
     NSString *key = name;
@@ -56,7 +57,8 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
 
     if (sys)
     {
-        int sysSize = sys->getSystemSize();
+        std::vector<Body*> children;
+        sys->appendSelectableChildren(children);
         NSMutableDictionary *subItem = nil;
         NSMutableDictionary *planets = nil;
         NSMutableDictionary *dwarfPlanets = nil;
@@ -65,10 +67,8 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
         NSMutableDictionary *comets = nil;
         NSMutableDictionary *spacecrafts = nil;
         NSMutableDictionary *surfaceFeatures = nil;
-        int i;
-        for (i = 0; i < sysSize; i++)
+        for (Body* body : children)
         {
-            Body* body = sys->getBody(i);
             if (body->getName().empty())
                 continue;
             NSString *name = [NSString stringWithUTF8String:body->getName(true).c_str()];
@@ -168,16 +168,15 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
 
     if (sys)
     {
-        int sysSize = sys->getSystemSize();
+        std::vector<Body*> children;
+        sys->appendSelectableChildren(children);
         NSMutableDictionary *subItem = nil;
         NSMutableDictionary *minorMoons = nil;
         NSMutableDictionary *comets = nil;
         NSMutableDictionary *spacecrafts = nil;
         NSMutableDictionary *surfaceFeatures = nil;
-        int i;
-        for (i = 0; i < sysSize; i++)
+        for (Body* body : children)
         {
-            Body* body = sys->getBody(i);
             if (body->getName().empty())
                 continue;
             NSString *name = [NSString stringWithUTF8String:body->getName(true).c_str()];
@@ -250,6 +249,8 @@ static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *featur
         NSMutableDictionary *locationDictionary = [NSMutableDictionary dictionary];
         for (const auto loc : *locations)
         {
+            if (!loc->isSelectable())
+                continue;
             NSString *name = [NSString stringWithUTF8String:loc->getName(true).c_str()];
             if (name == nil)
                 continue;

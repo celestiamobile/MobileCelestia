@@ -1360,7 +1360,7 @@ extension CelestiaInteractionController: UIContextMenuInteractionDelegate {
                     core.mouseButtonUp(at: location, modifiers: 0, with: .right)
                     core.contextMenuHandler = nil
                     return handler.pendingSelection
-                }) else {
+                }), selection.isSelectable else {
                     completion([])
                     interaction?.dismissMenu()
                     return
