@@ -19,6 +19,13 @@ public enum UserDefaultsKey: String, Sendable {
     case recentSearches
     case installedHooks
 
+    case labUnlocked
+    case labSystemFonts
+    case labInteractionInertia
+    case labSheetCloseButton
+    case labMeshLod
+    case labReverseZ
+
     case gameControllerRemapA
     case gameControllerRemapB
     case gameControllerRemapX

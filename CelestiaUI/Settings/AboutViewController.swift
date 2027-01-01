@@ -18,15 +18,18 @@ public final class AboutViewController: UIViewController {
 
     private let bundle: Bundle
     private let assetProvider: AssetProvider
+    private let userDefaults: UserDefaults
+    private var versionTapCount = 0
 
     private var topMarginConstraint: NSLayoutConstraint?
     private var bottomMarginConstraint: NSLayoutConstraint?
     private var leadingMarginConstraint: NSLayoutConstraint?
     private var trailingMarginConstraint: NSLayoutConstraint?
 
-    public init(bundle: Bundle, assetProvider: AssetProvider) {
+    public init(bundle: Bundle, assetProvider: AssetProvider, userDefaults: UserDefaults = .standard) {
         self.bundle = bundle
         self.assetProvider = assetProvider
+        self.userDefaults = userDefaults
 
         super.init(nibName: nil, bundle: nil)
     }
@@ -65,6 +68,8 @@ public final class AboutViewController: UIViewController {
 
         let versionLabel = UILabel(textStyle: .body)
         versionLabel.text = "Celestia \(bundle.shortVersion) (\(self.bundle.build))"
+        versionLabel.isUserInteractionEnabled = true
+        versionLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(versionTapped)))
 
         var links = [
             LinkTextConfiguration.Link(text: "https://celestia.mobi", link: "https://celestia.mobi?lang=\(AppCore.language)")
@@ -147,6 +152,15 @@ public final class AboutViewController: UIViewController {
 }
 
 private extension AboutViewController {
+    @objc func versionTapped() {
+        guard !FeatureFlagsManager.labVisible, !userDefaults.bool(forKey: UserDefaultsKey.labUnlocked.rawValue) else { return }
+        versionTapCount += 1
+        guard versionTapCount == 7 else { return }
+        versionTapCount = 0
+        userDefaults[.labUnlocked] = true
+        showError(CelestiaString("Lab unlocked", comment: "Experimental settings unlocked"), detail: CelestiaString("Restart Celestia to see Lab in Settings.", comment: "Lab unlock instructions"))
+    }
+
     func setUp() {
         title = CelestiaString("About", comment: "About Celestia")
         windowTitle = title

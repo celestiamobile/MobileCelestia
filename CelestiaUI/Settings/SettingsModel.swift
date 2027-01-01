@@ -14,6 +14,7 @@ import UIKit
 
 public enum OtherSettingType: Sendable {
     case about
+    case lab
     case render
     case time
     case dataLocation
@@ -39,6 +40,7 @@ public enum AssociatedItem: Sendable {
     case prefSwitch(item: AssociatedPreferenceSwitchItem)
     case prefSlider(item: AssociatedPreferenceSliderItem)
     case prefReset
+    case hideLab
     case custom(item: AssociatedCustomItem)
     case action(item: AssociatedActionItem)
 }
@@ -1526,6 +1528,7 @@ public func advancedSettings(extraItems: [SettingItem]) -> SettingSection {
     return SettingSection(title: CelestiaString("Advanced", comment: "Advanced setting items"), items: items)
 }
 
+@MainActor
 public func miscSettings() -> SettingSection {
     return SettingSection(
         title: nil,
@@ -1552,8 +1555,31 @@ public func miscSettings() -> SettingSection {
                     )
                 )
             ),
+            FeatureFlagsManager.labVisible ? SettingItem(name: CelestiaString("Lab", comment: "Experimental feature settings"), associatedItem: .other(type: .lab)) : nil,
             SettingItem(name: CelestiaString("About", comment: "About Celestia"), associatedItem: .other(type: .about))
-        ])
+        ].compactMap { $0 })
+}
+
+func labSettings(title: String) -> SettingCommonItem {
+    typealias Override = FeatureFlagsManager.Override
+    let options: [SettingPreferenceSelectionItem.Option] = [
+        .init(name: CelestiaString("Default", comment: "Feature override"), value: Override.server.rawValue),
+        .init(name: CelestiaString("On", comment: "Feature override"), value: Override.on.rawValue),
+        .init(name: CelestiaString("Off", comment: "Feature override"), value: Override.off.rawValue)
+    ]
+    let rows = FeatureFlagsManager.labFlags.compactMap { flag -> SettingItem? in
+        #if !os(iOS) || targetEnvironment(macCatalyst)
+        if flag.key == .labSheetCloseButton { return nil }
+        #endif
+        return SettingItem(name: flag.name, associatedItem: .prefSelection(item: .init(key: flag.key, options: options, defaultOption: Override.server.rawValue)))
+    }
+    return SettingCommonItem(title: title, sections: [
+        .init(header: nil, rows: rows, footer: nil),
+        .init(header: nil, rows: [
+            SettingItem(name: CelestiaString("Reset All Overrides", comment: "Reset experimental features"), associatedItem: .prefReset),
+            SettingItem(name: CelestiaString("Hide Lab", comment: "Lab settings"), associatedItem: .hideLab)
+        ], footer: CelestiaString("Configuration will take effect after a restart.", comment: "Change requires a restart"))
+    ])
 }
 
 public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = []) -> SettingItem {

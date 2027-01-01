@@ -268,7 +268,7 @@ extension SettingCommonViewController {
                     self.collectionView.reconfigureItems(at: [indexPath])
                 }
             }
-        case .prefReset:
+        case .prefReset, .hideLab:
             var cellConfiguration = UIListContentConfiguration.celestiaCell()
             cellConfiguration.text = row.name
             cellConfiguration.secondaryText = row.subtitle
@@ -315,6 +315,9 @@ extension SettingCommonViewController {
                     item.block($0)
                 }
             }
+        case .hideLab:
+            userDefaults.removeObject(forKey: UserDefaultsKey.labUnlocked.rawValue)
+            showError(CelestiaString("Restart Celestia to hide Lab.", comment: "Lab hide instructions"), detail: CelestiaString("Your overrides will remain active.", comment: "Lab settings"))
         case .prefReset:
             for section in item.sections {
                 for sectionRow in section.rows {

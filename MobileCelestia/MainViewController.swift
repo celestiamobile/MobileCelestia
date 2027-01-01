@@ -124,7 +124,7 @@ class MainViewController: UIViewController {
         #endif
         #endif
         featureFlagsManager = FeatureFlagsManager(requestHandler: requestHandler, userDefaults: userDefaults, platform: platform, bundle: Bundle.app)
-        featureFlags = featureFlagsManager.get()
+        featureFlags = featureFlagsManager.flagsAtLaunch()
 
         super.init(nibName: nil, bundle: nil)
 
@@ -488,7 +488,7 @@ extension MainViewController {
         case .captureImage(let transparent):
             shareImage(transparent: transparent)
         case .showAbout:
-            let vc = AboutViewController(bundle: .app, assetProvider: assetProvider)
+            let vc = AboutViewController(bundle: .app, assetProvider: assetProvider, userDefaults: userDefaults)
             showViewController(ToolbarNavigationContainerController(rootViewController: vc), customToolbar: true)
         case .selectSol:
             Task {

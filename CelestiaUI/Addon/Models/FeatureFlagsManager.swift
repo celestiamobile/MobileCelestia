@@ -7,12 +7,25 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
-import CoreFoundation
+import CelestiaFoundation
 import Foundation
 
 public final class FeatureFlagsManager: @unchecked Sendable {
-    // Add new flag keys here
-    private static let flagKeys = ["dummy", "systemFonts", "interactionInertia", "sheetCloseButton", "meshLod", "reverseZ"]
+    enum Override: Int {
+        case server, on, off
+    }
+
+    static let labFlags: [(name: String, key: UserDefaultsKey)] = [
+        ("systemFonts", .labSystemFonts),
+        ("interactionInertia", .labInteractionInertia),
+        ("sheetCloseButton", .labSheetCloseButton),
+        ("meshLod", .labMeshLod),
+        ("reverseZ", .labReverseZ)
+    ]
+    private static let flagKeys = ["dummy"] + labFlags.map { $0.name }
+
+    @MainActor private static var launchFlags: FeatureFlags?
+    @MainActor private(set) static var labVisible = false
 
     private static let storageKey = "FeatureFlagsData"
     private static let deviceIDKey = "FeatureFlagsDeviceID"
@@ -61,6 +74,14 @@ public final class FeatureFlagsManager: @unchecked Sendable {
         } catch {}
     }
 
+    @MainActor public func flagsAtLaunch() -> FeatureFlags {
+        if let flags = Self.launchFlags { return flags }
+        Self.labVisible = userDefaults.bool(forKey: UserDefaultsKey.labUnlocked.rawValue)
+        let flags = get()
+        Self.launchFlags = flags
+        return flags
+    }
+
     public func get() -> FeatureFlags {
         var json = [String: Any]()
         if let jsonString = userDefaults.string(forKey: Self.storageKey),
@@ -68,8 +89,11 @@ public final class FeatureFlagsManager: @unchecked Sendable {
            let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             json = stored
         }
-        for (key, value) in localOverrides() {
-            json[key] = value
+        for flag in Self.labFlags {
+            let value = Override(rawValue: userDefaults.integer(forKey: flag.key.rawValue)) ?? .server
+            if value != .server {
+                json[flag.name] = value == .on
+            }
         }
         return FeatureFlags(
             dummy: json["dummy"] as? Bool ?? false,
@@ -79,32 +103,6 @@ public final class FeatureFlagsManager: @unchecked Sendable {
             meshLod: json["meshLod"] as? Bool ?? false,
             reverseZ: json["reverseZ"] as? Bool ?? false
         )
-    }
-
-    private func localOverrides() -> [String: Bool] {
-        do {
-            let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
-            let data = try Data(contentsOf: directory.appendingPathComponent("feature-flags.json"))
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                NSLog("Invalid feature flag overrides: expected a JSON object")
-                return [:]
-            }
-            var overrides = [String: Bool]()
-            for key in Self.flagKeys {
-                guard let value = json[key] else { continue }
-                guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else {
-                    NSLog("Ignoring non-Boolean feature flag override: %@", key)
-                    continue
-                }
-                overrides[key] = number.boolValue
-            }
-            return overrides
-        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
-            return [:]
-        } catch {
-            NSLog("Unable to read feature flag overrides: %@", String(describing: error))
-            return [:]
-        }
     }
 
     private func stableHash(_ string: String) -> UInt64 {

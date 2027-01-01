@@ -207,7 +207,9 @@ private extension SettingsCoordinatorController {
             case .other(let otherType):
                 switch otherType {
                 case .about:
-                    viewController = AboutViewController(bundle: self.bundle, assetProvider: self.assetProvider)
+                    viewController = AboutViewController(bundle: bundle, assetProvider: assetProvider, userDefaults: userDefaults)
+                case .lab:
+                    viewController = SettingCommonViewController(core: core, executor: executor, userDefaults: userDefaults, item: labSettings(title: item.name))
                 case .render:
                     let renderInfo = await self.rendererInfoProvider()
                     viewController = TextViewController(title: item.name, text: renderInfo)
@@ -249,7 +251,7 @@ private extension SettingsCoordinatorController {
                     )
 #endif
                 }
-            case .slider, .prefSwitch, .checkmark, .action, .custom, .keyedSelection, .prefSelection, .selection, .prefSlider, .prefReset:
+            case .slider, .prefSwitch, .checkmark, .action, .custom, .keyedSelection, .prefSelection, .selection, .prefSlider, .prefReset, .hideLab:
                 fatalError("Use .common for slider/action setting item.")
             }
             #if targetEnvironment(macCatalyst)
