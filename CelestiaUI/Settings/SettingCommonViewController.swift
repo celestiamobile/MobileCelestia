@@ -111,10 +111,10 @@ extension SettingCommonViewController {
 
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Cell", for: indexPath) as! SelectableListCell
 
-        func sliderConfiguration(value: Double, position: Double, onChange: @escaping (Double) -> Void) -> SliderConfiguration {
+        func sliderConfiguration(value: Double, position: Double, fractionDigits: Int = 2, onChange: @escaping (Double) -> Void) -> SliderConfiguration {
             var content = UIListContentConfiguration.celestiaValueCell()
             content.text = row.name
-            content.secondaryText = value.formatted(.number.precision(.fractionLength(0...2)))
+            content.secondaryText = value.formatted(.number.precision(.fractionLength(0...fractionDigits)))
             return SliderConfiguration(listContent: content, caption: row.subtitle, value: position, valueChanged: onChange)
         }
 
@@ -123,32 +123,15 @@ extension SettingCommonViewController {
         var selectable = false
         switch row.associatedItem {
         case let .slider(item):
-            let maxValue = item.maxValue
-            let minValue = item.minValue
-            let isLogarithmic = item.isLogarithmic
             let key = item.key
             let rawValue = core.value(forKey: key) as! Double
-            let value: Double
-            if isLogarithmic {
-                let logMin = log(minValue)
-                let logMax = log(maxValue)
-                let clamped = max(minValue, min(maxValue, rawValue))
-                value = (log(clamped) - logMin) / (logMax - logMin)
-            } else {
-                value = (rawValue - minValue) / (maxValue - minValue)
-            }
-            configuration = sliderConfiguration(value: rawValue, position: value) { [weak self, weak cell] newValue in
+            configuration = sliderConfiguration(
+                value: rawValue,
+                position: item.sliderPosition(for: rawValue),
+                fractionDigits: item.hasLogarithmicOff ? 5 : 2
+            ) { [weak self, weak cell] newValue in
                 guard let self = self else { return }
-                let transformed: Double
-                if isLogarithmic {
-                    let logMin = log(minValue)
-                    let logMax = log(maxValue)
-                    transformed = exp(logMin + newValue * (logMax - logMin))
-                } else if let step = item.step {
-                    transformed = (newValue * (maxValue - minValue) / step).rounded() * step + minValue
-                } else {
-                    transformed = newValue * (maxValue - minValue) + minValue
-                }
+                let transformed = item.value(at: newValue)
                 Task {
                     await self.executor.run {
                         $0.setValue(transformed, forKey: key)

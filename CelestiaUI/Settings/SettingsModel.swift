@@ -163,6 +163,40 @@ public struct SettingSliderItem: Sendable {
     public let isLogarithmic: Bool
     public let step: Double?
 
+    // A logarithmic slider starting at zero reserves its first position for Off.
+    private static let stepsPerDecade = 20.0
+    private static let lastTick = 1 + 4 * stepsPerDecade
+
+    var hasLogarithmicOff: Bool { isLogarithmic && minValue == 0 }
+
+    func sliderPosition(for value: Double) -> Double {
+        if hasLogarithmicOff {
+            guard value > 0 else { return 0 }
+            let tick = Self.lastTick + Self.stepsPerDecade * log10(min(value, maxValue) / maxValue)
+            return max(1, tick) / Self.lastTick
+        }
+        if isLogarithmic {
+            let clamped = max(minValue, min(maxValue, value))
+            return (log(clamped) - log(minValue)) / (log(maxValue) - log(minValue))
+        }
+        return (value - minValue) / (maxValue - minValue)
+    }
+
+    func value(at position: Double) -> Double {
+        if hasLogarithmicOff {
+            let tick = (position * Self.lastTick).rounded()
+            return tick == 0 ? 0 : maxValue * pow(10, (tick - Self.lastTick) / Self.stepsPerDecade)
+        }
+        if isLogarithmic {
+            return exp(log(minValue) + position * (log(maxValue) - log(minValue)))
+        }
+        let offset = position * (maxValue - minValue)
+        if let step {
+            return (offset / step).rounded() * step + minValue
+        }
+        return offset + minValue
+    }
+
     public init(key: String, minValue: Double, maxValue: Double, isLogarithmic: Bool = false, step: Double? = nil) {
         self.key = key
         self.minValue = minValue
@@ -1561,7 +1595,7 @@ public func outputRenderSetting(extraSections: [AssociatedCommonItem.Section] = 
             SettingItem(
                 name: CelestiaString("Bloom Strength", comment: "Output rendering setting"),
                 subtitle: CelestiaString("Adds a glow around bright objects. Set to 0 to turn it off or 1 to show only the glow.", comment: "Bloom strength description"),
-                associatedItem: .slider(item: AssociatedSliderItem(key: "bloomStrength", minValue: 0, maxValue: 1, step: 0.05))
+                associatedItem: .slider(item: AssociatedSliderItem(key: "bloomStrength", minValue: 0, maxValue: 1, isLogarithmic: true))
             ),
         ], footer: nil),
         AssociatedCommonItem.Section(header: CelestiaString("Camera Exposure (Experimental)", comment: "Output rendering settings"), rows: [
