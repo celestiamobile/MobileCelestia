@@ -32,6 +32,7 @@ NS_SWIFT_NAME(BrowserItem)
 @property (nullable, readonly) NSString *alternativeName;
 @property (readonly) NSString *name;
 @property (nullable, readonly) CelestiaAstroObject *entry;
+@property (nullable, readonly) CelestiaBrowserItem *firstChild;
 @property (readonly) NSArray<CelestiaBrowserItem *> *children;
 
 - (instancetype)initWithName:(NSString *)name

@@ -1526,7 +1526,7 @@ extension BrowserItem {
     fileprivate static let maximumContextMenuBrowserItems = 100
 
     @MainActor
-    private func createMenuItems(object: AstroObject, depth: Int, remainingMenuItems: inout Int, additionalItemCount: Int, additionalItemsProvider: (Selection) -> [UIMenuElement]?, showMoreHandler: @escaping (Selection) -> Void) -> UIMenu? {
+    private func createMenuItems(object: AstroObject, depth: Int, remainingMenuItems: inout Int, additionalItemCount: Int, additionalItemsProvider: (Selection) -> [UIMenuElement]?, subsystemHandler: @escaping (Selection) -> Void) -> UIMenu? {
         var items = [UIMenuElement]()
         var parent = object
         if let entry {
@@ -1537,7 +1537,7 @@ extension BrowserItem {
             }
         }
 
-        let childItems = createChildMenuItems(object: parent, depth: depth, remainingMenuItems: &remainingMenuItems, additionalItemCount: additionalItemCount, additionalItemsProvider: additionalItemsProvider, showMoreHandler: showMoreHandler)
+        let childItems = createChildMenuItems(object: parent, depth: depth, remainingMenuItems: &remainingMenuItems, additionalItemCount: additionalItemCount, additionalItemsProvider: additionalItemsProvider, subsystemHandler: subsystemHandler)
         if !childItems.isEmpty {
             items.append(UIMenu(options: .displayInline, children: childItems))
         }
@@ -1545,40 +1545,55 @@ extension BrowserItem {
     }
 
     @MainActor
-    func createChildMenuItems(object: AstroObject, depth: Int = 0, remainingMenuItems: inout Int, additionalItemCount: Int, additionalItemsProvider: (Selection) -> [UIMenuElement]?, showMoreHandler: @escaping (Selection) -> Void) -> [UIMenuElement] {
+    func createChildMenuItems(object: AstroObject, depth: Int = 0, remainingMenuItems: inout Int, additionalItemCount: Int, additionalItemsProvider: (Selection) -> [UIMenuElement]?, subsystemHandler: @escaping (Selection) -> Void) -> [UIMenuElement] {
         let children = self.children
         guard !children.isEmpty else { return [] }
 
-        // Reserve a fallback entry before descendants consume the shared budget.
+        // Reserve Subsystem before descendants consume the shared budget.
         remainingMenuItems -= 1
         var items = [UIMenuElement]()
-        var shouldInsertShowMore = depth >= Self.maximumContextMenuDepth
-        if !shouldInsertShowMore {
-            for child in children {
+        if depth < Self.maximumContextMenuDepth {
+            func appendChild(_ child: BrowserItem) -> Bool {
                 let itemCost = child.entry == nil ? 1 : additionalItemCount + 1
-                guard remainingMenuItems >= itemCost + 1 else {
-                    shouldInsertShowMore = true
-                    break
-                }
+                guard remainingMenuItems >= itemCost + 1 else { return false }
                 remainingMenuItems -= itemCost
-                if let childMenu = child.createMenuItems(object: object, depth: depth + 1, remainingMenuItems: &remainingMenuItems, additionalItemCount: additionalItemCount, additionalItemsProvider: additionalItemsProvider, showMoreHandler: showMoreHandler) {
+                if let childMenu = child.createMenuItems(object: object, depth: depth + 1, remainingMenuItems: &remainingMenuItems, additionalItemCount: additionalItemCount, additionalItemsProvider: additionalItemsProvider, subsystemHandler: subsystemHandler) {
                     items.append(childMenu)
                 } else {
                     remainingMenuItems += itemCost
                 }
+                return true
             }
+            var surfaceFeatures: BrowserItem?
+            var locations: BrowserItem?
+            for child in children {
+                if child.entry == nil {
+                    let first = child.firstChild?.entry
+                    if first is Location {
+                        locations = child
+                        continue
+                    }
+                    if let body = first as? Body, body.type == .surfaceFeature {
+                        surfaceFeatures = child
+                        continue
+                    }
+                }
+                if !appendChild(child) {
+                    surfaceFeatures = nil
+                    locations = nil
+                    break
+                }
+            }
+            if let surfaceFeatures { _ = appendChild(surfaceFeatures) }
+            if let locations { _ = appendChild(locations) }
         }
-        if shouldInsertShowMore {
-            items.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: CelestiaString("Show More…", comment: "Menu action to indicate that more items that are not shown in the menu"), handler: { _ in
-                    let selection = Selection(object: object)
-                    guard !selection.isEmpty else { return }
-                    showMoreHandler(selection)
-                })
-            ]))
-        } else {
-            remainingMenuItems += 1
-        }
+        items.append(UIMenu(options: .displayInline, children: [
+            UIAction(title: CelestiaString("Subsystem", comment: "Subsystem of an object (e.g. planetarium system)"), handler: { _ in
+                let selection = Selection(object: object)
+                guard !selection.isEmpty else { return }
+                subsystemHandler(selection)
+            })
+        ]))
         return items
     }
 }

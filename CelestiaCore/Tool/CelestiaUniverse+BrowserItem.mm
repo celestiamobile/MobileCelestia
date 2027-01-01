@@ -16,6 +16,20 @@
 
 #include <celutil/gettext.h>
 
+static NSString *uniqueBrowserKey(NSDictionary *items, NSString *name) {
+    NSString *key = name;
+    for (int index = 2; items[key]; ++index)
+        key = [NSString stringWithFormat:@"%@ (%d)", name, index];
+    return key;
+}
+
+static void addSurfaceFeatures(NSMutableDictionary *parent, NSDictionary *features) {
+    if (features.count == 0)
+        return;
+    NSString *name = [NSString stringWithUTF8String:_("Surface Features")];
+    parent[uniqueBrowserKey(parent, name)] = [[CelestiaBrowserItem alloc] initWithName:name children:features];
+}
+
 @implementation CelestiaUniverse (BrowserItem)
 
 - (NSDictionary *)childrenForBrowserItem:(CelestiaBrowserItem *)item {
@@ -50,6 +64,7 @@
         NSMutableDictionary *asteroids = nil;
         NSMutableDictionary *comets = nil;
         NSMutableDictionary *spacecrafts = nil;
+        NSMutableDictionary *surfaceFeatures = nil;
         int i;
         for (i = 0; i < sysSize; i++)
         {
@@ -105,6 +120,11 @@
                         spacecrafts = [NSMutableDictionary dictionary];
                     subItem = spacecrafts;
                     break;
+                case BodyClassification::SurfaceFeature:
+                    if (!surfaceFeatures)
+                        surfaceFeatures = [NSMutableDictionary dictionary];
+                    surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = item;
+                    continue;
                 default:
                     subItem = resultDictionary;
                     break;
@@ -136,6 +156,7 @@
             NSString *name = [NSString stringWithUTF8String:_("Spacecraft")];
             [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:name];
         }
+        addSurfaceFeatures(resultDictionary, surfaceFeatures);
     }
     return resultDictionary;
 }
@@ -152,6 +173,7 @@
         NSMutableDictionary *minorMoons = nil;
         NSMutableDictionary *comets = nil;
         NSMutableDictionary *spacecrafts = nil;
+        NSMutableDictionary *surfaceFeatures = nil;
         int i;
         for (i = 0; i < sysSize; i++)
         {
@@ -195,6 +217,11 @@
                         spacecrafts = [NSMutableDictionary dictionary];
                     subItem = spacecrafts;
                     break;
+                case BodyClassification::SurfaceFeature:
+                    if (!surfaceFeatures)
+                        surfaceFeatures = [NSMutableDictionary dictionary];
+                    surfaceFeatures[uniqueBrowserKey(surfaceFeatures, name)] = item;
+                    continue;
                 default:
                     subItem = resultDictionary;
                     break;
@@ -214,6 +241,7 @@
             NSString *name = [NSString stringWithUTF8String:_("Spacecraft")];
             [resultDictionary setObject:[[CelestiaBrowserItem alloc] initWithName:name children:spacecrafts] forKey:name];
         }
+        addSurfaceFeatures(resultDictionary, surfaceFeatures);
     }
 
     auto locations = GetBodyFeaturesManager()->getLocations([aBody body]);

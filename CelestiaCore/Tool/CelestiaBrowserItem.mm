@@ -141,6 +141,10 @@
     return [_childrenValues count];
 }
 
+- (CelestiaBrowserItem *)firstChild {
+    return self.childCount > 0 ? _childrenValues.firstObject : nil;
+}
+
 - (NSString *)childNameAt:(NSInteger)index {
     if (_childrenValues == nil && _childrenProvider != nil)
         [self setChildren:[_childrenProvider childrenForBrowserItem:self]];
